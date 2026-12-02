@@ -4,7 +4,28 @@
 
 **Across 1,296 configurations on public Ethereum and Bitcoin fraud data, the setting that decides whether a differentially private detector works depends on the mechanism: the private gradient booster beat the private random forest in 94.8% of 540 matched cells, and at ε 10 it lost 1.6% to 24.5% of non-private performance where the forest lost 62.0% to 91.5%.**
 
-Live page: https://itsashutoshpsingh.github.io/defi-fraud-detection-differential-privacy/
+**Live page:** https://itsashutoshpsingh.github.io/portfolio/live/defi-fraud-detection-differential-privacy/
+
+![Animated walkthrough of the live page](media/demo.webp)
+
+## How it works
+
+```mermaid
+flowchart LR
+  D["Ethereum and Bitcoin<br/>6 dataset arms"] --> L["Leakage-controlled<br/>splits"]
+  L --> G["Grid: 2 mechanisms x 5 epsilon<br/>x 6 balances x 3 seeds<br/>= 1,296 configurations"]
+  G --> U["Detection utility<br/>(lift)"]
+  G --> P["Membership audit<br/>(privacy)"]
+  U --> T["Trade-off"]
+  P --> T
+  T --> LD["LINDDUN threats<br/>10 controls"]
+  LD --> RG["GDPR, MiCA,<br/>Delegated Regulation"]
+```
+
+## Screenshots
+
+<p><img src="media/desktop.png" alt="Desktop view" width="70%"> <img src="media/phone.png" alt="Phone view" width="24%"></p>
+
 
 This repository presents the results of my research report *Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures* (Ashutosh Pal Singh, 2026). It holds:
 
@@ -121,7 +142,7 @@ node --test              # Node 22, no dependencies
 ```
 Pal Singh, A. (2026) Fraud Detection in Decentralised Finance: Privacy-Aware
 Analytics and Security Measures. Research report.
-https://itsashutoshpsingh.github.io/defi-fraud-detection-differential-privacy/
+https://itsashutoshpsingh.github.io/portfolio/live/defi-fraud-detection-differential-privacy/
 ```
 
 ## Licence
