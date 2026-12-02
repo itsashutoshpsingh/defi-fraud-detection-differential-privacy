@@ -175,7 +175,7 @@
       {"id": "T4", "category": "Detecting", "text": "An adversary can tell whether a record trained the model, revealing that a wallet was investigated", "elements": ["D2"], "evidence": "Measured, Section 5.10", "measured": true},
       {"id": "T5", "category": "Data disclosure", "text": "The model discloses training data through its parameters, including the per-feature bounds the mechanism needs", "elements": ["P2", "D2"], "evidence": "Section 3.4", "measured": false},
       {"id": "T6", "category": "Unawareness", "text": "Wallet holders do not know their transactions train a detection model", "elements": ["E1", "P1"], "evidence": "Not testable here", "measured": false},
-      {"id": "T7", "category": "Non-compliance", "text": "A report to the supervisor cannot be justified if the model's stated reasons are not its actual reasons", "elements": ["P3", "E2"], "evidence": "Measured, Section 5.8", "measured": true}
+      {"id": "T7", "category": "Non-compliance", "text": "A report to the regulator cannot be justified if the model's stated reasons are not its actual reasons", "elements": ["P3", "E2"], "evidence": "Measured, Section 5.8", "measured": true}
     ],
     "controls": [
       {"id": "C1", "threats": ["T1", "T2"], "text": "Exclude identifiers, hashes and addresses before training; record every exclusion with its reason", "residual": "Low", "residual_note": "Aggregate features stay distinctive, so linkage is reduced, not removed", "actionable": "Present", "evidenced": "Present", "proportionate": "Present"},
@@ -218,6 +218,43 @@
       {"type": "Wash trading", "signature": "Self-trades and volume-matched cycles; volume anomalies", "obligation": "MiCA Art 91; ESMA supervisory guidelines", "privacy": "Counterparty identification is inherent. Pseudonymised reporting with controlled release"},
       {"type": "Bot attack and MEV", "signature": "Priority-gas bidding, sandwich ordering, sniping", "obligation": "Abuse avenue flagged, liability unsettled; Art 92 duty", "privacy": "Mempool surveillance is bulk monitoring. GDPR Arts 5 and 35"},
       {"type": "Suspicious wallet", "signature": "Lifetime, velocity, graph-position anomalies", "obligation": "AMLR due diligence; Travel Rule; FATF R.15", "privacy": "Account profiling engages the GDPR. The DP-trained classifier is the unmeasured case"}
+    ]
+  },
+  "figure_reads": {
+    "where": "Figures 7 and 8. Values the report plots but does not tabulate, read from the figure images, not from any table",
+    "method": "Each marker centre was located by its colour in the 2,047-pixel-wide figure image and converted to lift with a straight-line fit to the panel's tick marks. Precision (pm) is one pixel in lift units for that panel. Checked against Table 11: every epsilon 10 point, at the natural balance and at parity, agrees with the table within one pixel.",
+    "fig7_budget_natural": {
+      "epsilons": [0.5, 1, 3, 5, 10],
+      "rows": {
+        "bccc_random":       {"pm": 0.027, "booster": [10.826, 11.113, 11.321, 11.347, 11.399], "forest": [4.311, 4.311, 4.311, 4.311, 4.311]},
+        "bccc_temporal":     {"pm": 0.003, "booster": [1.493, 1.718, 1.784, 1.656, 1.822], "forest": [1.337, 1.337, 1.337, 1.337, 1.337]},
+        "farrugia_random":   {"pm": 0.009, "booster": [2.847, 3.525, 3.996, 4.030, 4.140], "forest": [1.148, 1.157, 1.165, 1.169, 1.169]},
+        "elliptic_random":   {"pm": 0.020, "booster": [6.524, 6.981, 7.657, 7.752, 8.295], "forest": [1.000, 1.000, 1.000, 1.000, 1.000]},
+        "elliptic_temporal": {"pm": 0.026, "booster": [9.401, 10.010, 10.442, 10.543, 10.518], "forest": [0.994, 0.994, 0.994, 0.994, 0.994]},
+        "elliptic2_random":  {"pm": 0.001, "booster": [1.041, 1.079, 1.094, 1.079, 1.105], "forest": [1.000, 1.000, 1.000, 1.000, 1.000]}
+      }
+    },
+    "fig8_balance_eps10": {
+      "balances": ["natural", "2%", "5%", "10%", "20%", "50%"],
+      "rows": {
+        "bccc_random":       {"pm": 0.027, "booster": [11.402, 11.402, 11.402, 11.402, 11.376, 11.310], "forest": [4.312, 4.312, 4.312, 4.129, 4.129, 4.338]},
+        "bccc_temporal":     {"pm": 0.005, "booster": [1.818, 1.707, 1.867, 1.707, 1.719, 1.654], "forest": [1.336, 1.431, 1.247, 1.121, 1.058, 1.266]},
+        "farrugia_random":   {"pm": 0.009, "booster": [4.139, 4.139, 4.139, 4.139, 4.139, 4.023], "forest": [1.172, 1.172, 1.172, 1.172, 1.172, 1.961]},
+        "elliptic_random":   {"pm": 0.023, "booster": [8.287, 8.287, 8.287, 8.241, 8.126, 7.759], "forest": [1.000, 1.000, 1.000, 1.000, 1.000, 5.644]},
+        "elliptic_temporal": {"pm": 0.029, "booster": [10.504, 10.504, 10.504, 10.504, 10.504, 10.433], "forest": [1.005, 1.005, 1.005, 1.005, 1.713, 4.417]},
+        "elliptic2_random":  {"pm": 0.001, "booster": [1.106, 1.106, 1.101, 1.120, 1.098, 1.084], "forest": [1.000, 1.000, 1.000, 1.000, 1.000, 1.076]}
+      }
+    }
+  },
+  "deployment_check": {
+    "where": "Sections 4.3 to 4.5, 5.8, 5.9 and 6.9; Table 10. The report names this procedure PENGUIN: Privacy Evaluation with Noise, Guarantees, Utility and INterpretability",
+    "rule": "Calibrate the class balance, and find which parameter binds for the chosen learner, before setting the privacy budget",
+    "scenario": "A custodial exchange within MiCA Article 92 trains a detector under differential privacy and must justify each report under Delegated Regulation (EU) 2025/885",
+    "questions": [
+      {"component": "A. Integrity screen", "question": "Is the training data free of defects that would inflate its apparent performance?", "evidence": "Two label proxies and a wallet-based sampling artefact were found in the primary dataset and handled before any result was reported", "outcome": "Pass"},
+      {"component": "B. Imbalance calibration", "question": "Is the class balance calibrated so that detection beats chance by a usable margin?", "evidence": "Resampled to parity at epsilon 10, the forest recovers from lift 1.00 to 5.65 on elliptic_random and to 4.42 on elliptic_temporal (Table 11)", "outcome": "Pass"},
+      {"component": "D. Assurance: audited guarantee", "question": "Does the guarantee survive an attack, rather than resting on a declared parameter?", "evidence": "No private model audits above epsilon 0.014 across 126 runs. The attack is weak (the unprotected forest audits at 0.244), so this finds no leakage rather than proving none", "outcome": "Pass"},
+      {"component": "D. Assurance: explanation stability", "question": "Do the reasons the model gives survive privatisation?", "evidence": "The private forest's feature ranking has rank correlation -0.119 to 0.054 with the non-private model; the booster keeps only part of it", "outcome": "Fail"}
     ]
   },
   "inconsistencies": [

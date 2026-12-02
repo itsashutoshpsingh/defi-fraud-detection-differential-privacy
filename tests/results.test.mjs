@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { summarise, embed } from '../scripts/build.mjs';
 
@@ -107,6 +107,39 @@ test('LINDDUN threats and controls are complete and traced', () => {
   assert.deepEqual(L.controls.filter((c) => c.residual === 'High').map((c) => c.id), ['C4', 'C9', 'C10']);
 });
 
+test('figure reads cover every arm and agree with Table 11 and Section 5.2', () => {
+  const F = r.figure_reads, f7 = F.fig7_budget_natural, f8 = F.fig8_balance_eps10;
+  assert.deepEqual(f7.epsilons, r.grid.epsilons);
+  assert.deepEqual([...f8.balances].sort(), [...r.grid.balances].sort());
+  const nat = f8.balances.indexOf('natural'), par = f8.balances.indexOf('50%'), e10 = f7.epsilons.indexOf(10);
+  // Table 11 is rounded to two decimals, so allow half a unit in the last place on top of the read precision
+  const near = (read, table, pm, msg) => assert.ok(Math.abs(read - table) <= pm + 0.005, `${msg}: read ${read}, table ${table}`);
+  for (const a of arms) {
+    const t = r.lift_eps10.rows[a], g7 = f7.rows[a], g8 = f8.rows[a];
+    assert.ok(g7.pm > 0 && g7.pm < 0.05 && g8.pm > 0 && g8.pm < 0.05, a);
+    for (const m of ['booster', 'forest']) {
+      assert.equal(g7[m].length, f7.epsilons.length);
+      assert.equal(g8[m].length, f8.balances.length);
+      for (const v of [...g7[m], ...g8[m]]) assert.ok(v > 0.9 && v <= 1 / chance[a], `${a} ${m} ${v}`);
+      near(g7[m][e10], t[m + '_natural'], g7.pm, `${a} ${m} Figure 7 at epsilon 10`);
+      near(g8[m][nat], t[m + '_natural'], g8.pm, `${a} ${m} Figure 8 natural`);
+      near(g8[m][par], t[m + '_parity'], g8.pm, `${a} ${m} Figure 8 parity`);
+    }
+  }
+  // Section 5.2: the stated change from epsilon 0.5 to 10 matches the read curve within two pixels
+  for (const m of ['booster', 'forest']) for (const [a, d] of Object.entries(r.budget_change_natural[m])) {
+    const c = f7.rows[a][m];
+    assert.ok(Math.abs((c[e10] - c[0]) - d) <= 2 * f7.rows[a].pm + 0.005, `${a} ${m} change ${c[e10] - c[0]} against ${d}`);
+  }
+});
+
+test('the deployment check passes three questions and fails the fourth', () => {
+  const q = r.deployment_check.questions;
+  assert.equal(q.length, 4);
+  assert.deepEqual(q.map((x) => x.outcome), ['Pass', 'Pass', 'Pass', 'Fail']);
+  for (const x of q) assert.ok(x.component && x.question.endsWith('?') && x.evidence);
+});
+
 test('the 2026 update has 3 to 5 sourced items', () => {
   const u = r.update_2026;
   assert.ok(u.length >= 3 && u.length <= 5);
@@ -122,6 +155,14 @@ test('summary.json and the page match the data', () => {
   const html = read('docs/index.html');
   assert.equal(embed(html, r), html, 'docs/index.html is stale: run node scripts/build.mjs');
   assert.ok(Buffer.byteLength(html) < 350 * 1024);
+  const fonts = readdirSync(new URL('docs/fonts/', root)).filter((f) => f.endsWith('.woff2'))
+    .reduce((n, f) => n + statSync(new URL('docs/fonts/' + f, root)).size, 0);
+  assert.ok(Buffer.byteLength(html) + fonts < 450 * 1024, 'page and fonts stay under 450 KB');
+  assert.doesNotMatch(html, /https?:\/\/(cdn|unpkg|fonts\.googleapis)/i, 'no CDNs');
+  // the opening numbers are static text, so they must match the tables
+  const m = r.mechanism_comparison, cost = Object.values(r.privacy_cost_pct_eps10.rows);
+  const span = (k) => `${Math.min(...cost.map((c) => c[k])).toFixed(1)}–${Math.max(...cost.map((c) => c[k])).toFixed(1)}%`;
+  for (const s of [`<dt>${m.booster_higher_pct}%</dt>`, `of ${m.matched_pairs} matched cells`, `<dt>${span('booster_natural')}</dt>`, `against ${span('forest_natural')}`, `<dt>${r.grid.stated_total.toLocaleString('en-GB')}</dt>`, `<dt>${r.budget_change_natural.forest.bccc_random}</dt>`]) assert.ok(html.includes(s), s);
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+href="https?:/i, 'no external scripts or stylesheets');
 });
 

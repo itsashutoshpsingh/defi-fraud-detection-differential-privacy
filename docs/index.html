@@ -4,381 +4,916 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DeFi fraud detection under differential privacy · Ashutosh Pal Singh</title>
-<meta name="description" content="Research report by Ashutosh Pal Singh (2026): can fraud detection on public Ethereum and Bitcoin data survive a formal differential-privacy guarantee? Results from 1,296 configurations, a LINDDUN threat model and an EU regulation map.">
+<meta name="description" content="Research report by Ashutosh Pal Singh (2026). On public Ethereum and Bitcoin fraud data, which setting decides whether a differentially private detector works depends on the mechanism. 1,296 configurations, a privacy audit, a LINDDUN threat model and an EU regulation map.">
 <meta name="author" content="Ashutosh Pal Singh">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
 <style>
 @font-face{font-family:Gelasio;src:url(fonts/gelasio-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Gelasio;src:url(fonts/gelasio-bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Carlito;src:url(fonts/carlito-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Carlito;src:url(fonts/carlito-bold.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--bg:#EEF2FB;--surface:#FFFFFF;--ink:#0F1B4D;--ink2:#2E3D70;--ink3:#4E5B86;--line:#C3CDE6;--accent:#1E56D6;--green:#0B7A4B;--burg:#8E2B57;--tint:#F5F7FD;
---serif:Gelasio,Georgia,"Times New Roman",serif;--ui:Carlito,Calibri,"Segoe UI",Arial,sans-serif;--r:10px}
+:root{
+--bg:linear-gradient(180deg,#FAF6EC 0%,#EFE8D6 100%);--bg-solid:#F5EFE1;--surface:#FFFFFF;--tint:#F7F2E5;--line:#D9CFB8;--grid:#ECE4D0;
+--ink:#10241F;--ink2:#2D4842;--ink3:#4C6660;
+--accent:#1A6B43;--green2:#2F8F5B;--teal:#0F766E;--burg:#8A2E4F;--amber:#8A5A00;--rose:#B4235A;
+--grad:linear-gradient(135deg,#1A6B43 0%,#2F8F5B 55%,#0F766E 100%);--on-grad:#FFFFFF;--grad-text:linear-gradient(135deg,#165C3A 0%,#27784D 55%,#0E645C 100%);--t-text:#0B5F58;
+--g1:#1A6B43;--g2:#2F8F5B;--g3:#0F766E;
+--band:linear-gradient(135deg,#0E2A24 0%,#134236 55%,#0F4F4A 100%);--band-ink:#F4FAF8;--band-ink2:#D4E6DF;--band-green:#9BE3B8;--band-cream:#F3E9D2;
+--hl:#E2EFE5;--bad-bg:#F7E8EC;--sel:#CFE6D7;
+--c-b:var(--accent);--c-f:var(--burg);--c-np:var(--ink2);--c-t:var(--teal);--on-f:#FFFFFF;
+--serif:Gelasio,Georgia,"Times New Roman",serif;--ui:Carlito,Calibri,"Segoe UI",Arial,sans-serif;--r:12px;
+--shadow:0 1px 2px rgba(16,36,31,.06),0 8px 24px -12px rgba(16,36,31,.18)}
+html[data-theme="dark"]{
+--bg:linear-gradient(180deg,#0B1F1A 0%,#102A24 100%);--bg-solid:#0E251F;--surface:#12302A;--tint:#163A33;--line:#2E5A50;--grid:#1F463D;
+--ink:#F4FAF8;--ink2:#CFE3DC;--ink3:#A6C4BB;
+--accent:#9BE3B8;--green2:#7FD6A0;--teal:#6FD1C6;--burg:#F2A7C3;--amber:#E9B95A;--rose:#F59AB9;
+--grad:linear-gradient(135deg,#9BE3B8 0%,#8ADBB0 55%,#7ED3C8 100%);--on-grad:#0B1F1A;--grad-text:var(--grad);--t-text:#6FD1C6;
+--g1:#9BE3B8;--g2:#8ADBB0;--g3:#7ED3C8;
+--band:linear-gradient(135deg,#0A211C 0%,#0F3A30 55%,#0C4440 100%);
+--hl:#1C463C;--bad-bg:#3A2430;--sel:#2C6A55;--on-f:#0B1F1A;
+--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.6)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--serif);-webkit-text-size-adjust:100%}
-a{color:var(--accent);text-underline-offset:2px}
-a:hover{color:var(--ink)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
-.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 12px;font-family:var(--ui);z-index:9}
+html{scroll-behavior:smooth;scroll-padding-top:64px;scrollbar-color:var(--ink3) var(--bg-solid);accent-color:var(--accent)}
+html{background-color:var(--bg-solid)}
+body{margin:0;background:var(--bg) fixed;background-color:var(--bg-solid);color:var(--ink);font:400 1.0625rem/1.65 var(--serif);-webkit-text-size-adjust:100%;caret-color:var(--accent);overflow-wrap:break-word}
+::selection{background:var(--sel);color:var(--ink)}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);color:var(--ink);padding:10px 14px;font-family:var(--ui);z-index:30;border-radius:8px}
 .skip:focus{left:8px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
-header.top{padding:44px 0 8px}
-.eyebrow{font:700 .8rem/1.3 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:0 0 10px}
-h1{font:700 clamp(1.7rem,4.2vw,2.6rem)/1.15 var(--serif);margin:0 0 14px;max-width:24ch;letter-spacing:-.01em}
-h2{font:700 clamp(1.35rem,2.6vw,1.75rem)/1.2 var(--serif);margin:0 0 6px}
-h3{font:700 1.05rem/1.3 var(--ui);margin:0 0 6px;color:var(--ink)}
-.lead{font-size:1.15rem;color:var(--ink2);max-width:62ch;margin:0}
-nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin:20px 0 0;font:400 .98rem var(--ui)}
-nav.toc a{color:var(--ink2)}
-section{margin:28px 0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
-.sub{color:var(--ink3);font:400 1rem/1.5 var(--ui);margin:0 0 16px;max-width:75ch}
-.qa{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.qa .card p{margin:0}
-.qa .tag{font:700 .78rem var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
-.qa .ans .tag{color:var(--green)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.stat b{display:block;font:700 1.7rem/1.1 var(--ui);color:var(--ink)}
-.stat span{font:400 .95rem/1.35 var(--ui);color:var(--ink3)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3{text-wrap:balance}
+h2{font:700 2rem/1.15 var(--serif);font-size:clamp(1.6rem,3.2vw,2.25rem);margin:0 0 10px;letter-spacing:-.012em;color:var(--ink)}
+h3{font:700 1.2rem/1.3 var(--serif);margin:0 0 6px;color:var(--ink)}
+p{margin:0 0 12px}
+.prose{max-width:68ch}
+.lede{font-size:1.15rem;color:var(--ink2);max-width:66ch}
+.ui{font-family:var(--ui)}
+.muted{color:var(--ink3)}
+code{font:400 .92em ui-monospace,Menlo,Consolas,monospace;background:var(--tint);padding:1px 5px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums lining-nums}
+
+/* theme toggle */
+.theme{position:fixed;top:10px;right:12px;z-index:25;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.theme:hover{transform:scale(1.06)}.theme:active{transform:scale(.96)}
+.theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.theme .moon{display:none}html[data-theme="dark"] .theme .sun{display:none}html[data-theme="dark"] .theme .moon{display:block}
+
+/* opening band */
+.band{background:var(--band);color:var(--band-ink);padding:64px 0 40px}
+.band h1{font:700 2.2rem/1.18 var(--serif);font-size:clamp(1.55rem,3.1vw,2.35rem);margin:0 0 8px;max-width:30ch;letter-spacing:-.01em;color:var(--band-ink)}
+.band .by{font:400 1rem/1.4 var(--ui);color:var(--band-ink2);margin:0 0 30px}
+.band .by b{color:var(--band-cream)}
+.finding{font:400 1.6rem/1.4 var(--serif);font-size:clamp(1.3rem,2.45vw,1.8rem);max-width:44ch;margin:0 0 14px;color:var(--band-ink)}
+.finding strong{color:var(--band-green);font-weight:700}
+.finding2{font:400 1.08rem/1.55 var(--ui);color:var(--band-ink2);max-width:70ch;margin:0 0 30px}
+.finding2 b{color:var(--band-cream)}
+.heads{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:22px 0 0;border-top:1px solid rgba(244,250,248,.22)}
+.heads>div{padding:0 22px 0 0;margin:0}
+.heads>div+div{padding-left:22px;border-left:1px solid rgba(244,250,248,.22)}
+.heads dt{font:700 clamp(1.7rem,3vw,2.4rem)/1.05 var(--ui);color:var(--band-cream);letter-spacing:-.01em;margin:0 0 6px;font-variant-numeric:tabular-nums}
+.heads dd{margin:0;font:400 .98rem/1.45 var(--ui);color:var(--band-ink2)}
+.band a{color:var(--band-green)}
+.band :focus-visible{outline-color:var(--band-green)}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 6px 18px -14px rgba(16,36,31,.35)}
+nav.toc ol{list-style:none;margin:0 auto;padding:0 68px 0 24px;max-width:1140px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.toc ol::-webkit-scrollbar{display:none}
+nav.toc a{display:block;padding:14px 10px 12px;font:400 .98rem/1.2 var(--ui);color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--ink)}
+nav.toc a[aria-current="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+
+/* sections */
+main section[id]{padding:72px 0 8px}
+.part{margin:44px 0 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--shadow)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.two>*,.three>*,.ex>*,.ctl>*{min-width:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.rule{border-top:1px solid var(--line);padding-top:16px}
+
+/* problem */
+.side h3{font-size:1.3rem}
+.side ul{margin:8px 0 0;padding-left:20px}
+.side li{margin:0 0 8px;color:var(--ink2)}
+.side li b{color:var(--ink)}
+.pulls{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.pulls>div{padding:20px 22px}
+.pulls>div+div{border-left:1px solid var(--line)}
+.pulls .dir{display:flex;align-items:center;gap:8px;font:700 1.05rem/1.3 var(--ui);color:var(--ink);margin:0 0 4px}
+.pulls .dir svg{width:22px;height:22px;flex:none;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pulls .nm{font:400 .95rem/1.4 var(--ui);color:var(--ink3);margin:0 0 10px}
+.pulls p{font:400 .98rem/1.55 var(--ui);color:var(--ink2);margin:0}
+.tens{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.tens li{font:400 1.02rem/1.55 var(--ui);color:var(--ink2);padding:12px 16px;background:var(--tint);border:1px solid var(--line);border-radius:10px}
+.tens b{color:var(--ink)}
+.dial{margin:22px 0 0;font:400 1.1rem/1.6 var(--serif);color:var(--ink);max-width:68ch}
+
+/* flow */
+.flowfig{margin:26px 0 0}
+.flowbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.flowbar p{margin:0;font:400 .95rem/1.4 var(--ui);color:var(--ink3)}
+.btn{font:700 .95rem/1 var(--ui);color:var(--ink);background:var(--surface);border:1px solid var(--ink3);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer;transition:background .15s,transform .15s}
+.btn:hover{background:var(--tint)}.btn:active{transform:scale(.97)}
+#flow{display:block;width:100%;height:auto;font-family:var(--ui);overflow:visible}
+#flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+#flow .ring{fill:none;stroke:url(#fgrad);stroke-width:3;opacity:0}
+#flow .badge{fill:var(--accent)}
+#flow .bn{fill:var(--on-grad);font:700 14px var(--ui)}
+#flow .tt{fill:var(--ink);font:700 16px var(--serif)}
+#flow .ln{fill:var(--ink2);font:400 12.5px var(--ui)}
+#flow .key{fill:var(--accent);font:700 13px var(--ui)}
+#flow .div{stroke:var(--line)}
+#flow .wire{fill:none;stroke:url(#fgrad);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#flow .head{fill:var(--g3)}
+#flow .pk{fill:var(--g2);stroke:var(--surface);stroke-width:2;opacity:0}
+#flow .s1{stop-color:var(--g1)}#flow .s2{stop-color:var(--g2)}#flow .s3{stop-color:var(--g3)}
+@keyframes ring{0%{opacity:0}5%,17%{opacity:1}24%,100%{opacity:0}}
+@keyframes trip{0%{transform:translate(var(--ax),var(--ay));opacity:0}1.5%{opacity:1}4%{transform:translate(var(--bx),var(--by))}7%{transform:translate(var(--cx),var(--cy))}9.5%{transform:translate(var(--dx),var(--dy));opacity:1}11%,100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+#flow .ring{animation:ring 7.2s cubic-bezier(.2,.8,.2,1) infinite}
+#flow .pk{animation:trip 7.2s cubic-bezier(.3,.6,.3,1) infinite}
+.paused #flow .ring,.paused #flow .pk{animation-play-state:paused}
+.steps{list-style:none;counter-reset:st;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px 28px}
+.steps li{counter-increment:st;border-top:1px solid var(--line);padding:14px 0 0;font:400 1rem/1.55 var(--ui);color:var(--ink2)}
+.steps li h3{font-size:1.08rem;display:flex;gap:10px;align-items:baseline}
+.steps li h3::before{content:counter(st);font:700 .9rem/1 var(--ui);color:var(--accent);min-width:1ch}
+
+/* figures */
+figure{margin:0}
+svg.c{display:block;width:100%;height:auto;font-family:var(--ui);overflow:visible}
+svg.c text{fill:var(--ink2);font:400 12px var(--ui)}
+svg.c .tk{fill:var(--ink3)}
+svg.c .strong{fill:var(--ink);font-weight:700}
+svg.c .lab{fill:var(--ink);font-weight:700;font-size:12.5px}
+svg.c .gl{stroke:var(--grid)}
+svg.c .ax{stroke:var(--ink3)}
+svg.c .floor{stroke:var(--ink3);stroke-dasharray:5 4}
+svg.c .zone{fill:var(--hl)}
+svg.c .badrow{fill:var(--bad-bg)}
+svg.c .b{fill:var(--c-b);stroke:var(--c-b)}
+svg.c .f{fill:var(--c-f);stroke:var(--c-f)}
+svg.c .np{fill:var(--c-np);stroke:var(--c-np)}
+svg.c .tl{fill:var(--c-t);stroke:var(--c-t)}
+svg.c .o{fill:var(--surface)}
+svg.c .ln{fill:none;stroke-width:2.5}
+svg.c text.b,svg.c text.f,svg.c text.tl,svg.c text.np{stroke:none;font-weight:700}
+svg.c text.tl{fill:var(--t-text)}
+svg.c .bar-b{fill:url(#bgrad)}
+svg.c .bar-f{fill:var(--c-f)}
+svg.c .in-b{fill:var(--on-grad)!important;font-weight:700}
+svg.c .in-f{fill:var(--on-f)!important;font-weight:700}
+svg.c .s1{stop-color:var(--g1)}svg.c .s2{stop-color:var(--g2)}svg.c .s3{stop-color:var(--g3)}
+svg.c .hol{fill:var(--surface);stroke:var(--ink3)}
+.chart{margin:0}
+.chart h3{font-size:1.25rem;max-width:56ch}
+.chart .take{font:400 1rem/1.55 var(--ui);color:var(--ink2);margin:0 0 14px;max-width:72ch}
+.chart figcaption{font:400 .92rem/1.5 var(--ui);color:var(--ink3);margin:10px 0 0;max-width:80ch}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font:400 .93rem/1.4 var(--ui);color:var(--ink2);margin:10px 0 0;padding:0;list-style:none}
+.key li{display:flex;align-items:center;gap:7px}
+.key svg{width:18px;height:14px;flex:none;overflow:visible}
+.key .b{fill:var(--c-b);stroke:var(--c-b)}.key .f{fill:var(--c-f);stroke:var(--c-f)}.key .np{fill:var(--c-np);stroke:var(--c-np)}.key .tl{fill:var(--c-t);stroke:var(--c-t)}.key .o{fill:var(--surface)}.key .ln{fill:none;stroke-width:2}
+.key .fl{stroke:var(--ink3);stroke-dasharray:4 3;fill:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.grid2>*{min-width:0}
+
 /* explorer */
-.controls{display:grid;grid-template-columns:1.4fr 1fr 1.3fr 1fr;gap:14px;margin-bottom:18px}
+.ctl{display:grid;grid-template-columns:1.1fr .9fr 1.15fr 1.6fr;gap:16px;margin:0 0 22px}
 fieldset{border:0;margin:0;padding:0;min-width:0}
-legend,.lbl{font:700 .85rem var(--ui);color:var(--ink2);margin-bottom:6px;padding:0;display:block}
-select{width:100%;font:400 1rem var(--ui);color:var(--ink);background:var(--surface);border:1px solid var(--ink3);border-radius:8px;padding:9px 10px;min-height:44px}
-.seg{display:flex;flex-wrap:wrap;border:1px solid var(--ink3);border-radius:8px;overflow:hidden;background:var(--surface)}
+legend,.lbl{font:700 .9rem/1.3 var(--ui);color:var(--ink2);margin:0 0 6px;padding:0;display:block}
+select{width:100%;font:400 1rem var(--ui);color:var(--ink);background:var(--surface);border:1px solid var(--ink3);border-radius:10px;padding:9px 10px;min-height:44px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--ink3);border-radius:10px;overflow:hidden;background:var(--surface)}
 .seg label{flex:1 1 auto;position:relative;text-align:center;cursor:pointer}
 .seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.seg span{display:block;padding:10px 8px;min-height:44px;font:400 .98rem/1.3 var(--ui);color:var(--ink2);border-left:1px solid var(--line)}
+.seg span{display:block;padding:11px 8px;min-height:44px;font:400 .98rem/1.3 var(--ui);color:var(--ink2);border-left:1px solid var(--line);transition:background .15s,color .15s}
 .seg label:first-child span{border-left:0}
-.seg input:checked+span{background:var(--accent);color:#fff;font-weight:700}
-.seg input:focus-visible+span{outline:3px solid var(--ink);outline-offset:-3px}
-.ex{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
-.fig{margin:0}
-.fig figcaption{font:400 .92rem/1.45 var(--ui);color:var(--ink3);margin-top:6px}
-svg{display:block;width:100%;height:auto;font-family:var(--ui)}
-svg text{fill:var(--ink2);font-size:12px}
-.costs{display:grid;gap:10px}
-.cost{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--tint)}
-.cost h3{font-size:.95rem;color:var(--ink2);margin:0 0 2px}
-.cost .v{font:700 1.3rem/1.25 var(--ui);color:var(--ink)}
-.cost p{margin:2px 0 0;font:400 .93rem/1.45 var(--ui);color:var(--ink2)}
-.pill{display:inline-block;font:700 .78rem/1 var(--ui);padding:4px 8px;border-radius:99px;border:1px solid currentColor;vertical-align:middle}
-.acc{color:var(--accent)} .good{color:var(--green)} .bad{color:var(--burg)} .mid{color:var(--ink2)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 .9rem var(--ui);color:var(--ink2);margin:6px 0 0}
-.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.seg label:hover span{background:var(--tint)}
+.seg input:checked+span{background:var(--grad-text);color:var(--on-grad);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--ink);outline-offset:-4px;border-radius:8px}
+.ex{display:grid;grid-template-columns:1.45fr 1fr;gap:28px;align-items:start}
+.ex .chart+.chart{margin-top:24px}
+.ex h3{font-size:1.08rem}
+.read{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.read .now{padding:18px 20px;background:var(--tint);border-bottom:1px solid var(--line)}
+.read .now .k{font:400 .95rem/1.4 var(--ui);color:var(--ink2);margin:0 0 4px}
+.read .now .v{font:700 2.1rem/1.1 var(--ui);color:var(--ink);font-variant-numeric:tabular-nums;margin:0 0 6px}
+.read .now p{font:400 .95rem/1.5 var(--ui);color:var(--ink2);margin:0}
+.read dl{margin:0}
+.read dl>div{padding:12px 20px;border-bottom:1px solid var(--line)}
+.read dl>div:last-child{border-bottom:0}
+.read dt{font:700 .95rem/1.35 var(--ui);color:var(--ink);margin:0 0 2px}
+.read dd{margin:0;font:400 .95rem/1.5 var(--ui);color:var(--ink2)}
+.tag{display:inline-block;font:700 .8rem/1 var(--ui);padding:4px 8px;border-radius:99px;border:1px solid currentColor;vertical-align:1px;white-space:nowrap}
+.t-good{color:var(--accent)}.t-bad{color:var(--rose)}.t-mid{color:var(--ink2)}.t-amb{color:var(--amber)}
+.src{font:700 .78rem/1 var(--ui);color:var(--ink3);border:1px solid var(--line);border-radius:4px;padding:3px 6px;white-space:nowrap}
+
 /* tables */
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-table{border-collapse:collapse;width:100%;font:400 .95rem/1.45 var(--ui)}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:700;color:var(--ink2);background:var(--tint);white-space:nowrap}
-tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:400 .97rem/1.5 var(--ui)}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+th{font-weight:700;color:var(--ink);background:var(--tint)}
+thead th{white-space:nowrap}
+tr:last-child>*{border-bottom:0}
 td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.chip{font:400 .95rem var(--ui);color:var(--ink2);background:var(--surface);border:1px solid var(--ink3);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
-.tdesc{background:var(--tint);border-left:4px solid var(--accent);padding:10px 14px;margin:0 0 12px;font:400 1rem/1.5 var(--ui);color:var(--ink2);border-radius:0 8px 8px 0}
-.res{font:700 .82rem var(--ui)}
-.res.High{color:var(--burg)} .res.Medium{color:var(--ink2)} .res.Low{color:var(--green)}
-.ae{font:400 .85rem var(--ui);color:var(--ink3);white-space:nowrap}
-/* regulation */
-.reg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.inst{border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:8px;padding:14px 16px;background:var(--surface)}
-.inst.rts{border-top-color:var(--green)} .inst.gdpr{border-top-color:var(--burg)}
-.inst .pull{font:700 .8rem var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px}
-.inst p{font:400 .96rem/1.5 var(--ui);color:var(--ink2);margin:6px 0 0}
-.tensions{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
-.tensions li{font:400 1rem/1.5 var(--ui);color:var(--ink2);background:var(--tint);border-radius:8px;padding:10px 14px}
-.tensions b{color:var(--ink)}
-.grid3>*,.ex>*,.reg>*,.qa>*,.controls>*{min-width:0}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.grid3 .card p,.grid3 .card li{font:400 .98rem/1.55 var(--ui);color:var(--ink2)}
-.grid3 .card ul{padding-left:18px;margin:6px 0 0}
-details{margin-top:14px}
-summary{cursor:pointer;font:700 1rem var(--ui);color:var(--accent);padding:6px 0}
-.upd{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.upd li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
-.upd .d{font:700 .82rem var(--ui);color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
-.upd p{margin:6px 0 0;font:400 1rem/1.55 var(--ui);color:var(--ink2)}
-.upd .src{font-size:.9rem;color:var(--ink3)}
-.notes li{font:400 .96rem/1.5 var(--ui);color:var(--ink2);margin:0 0 8px}
-pre{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font:400 .88rem/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
-footer{padding:26px 0 48px;color:var(--ink3);font:400 .95rem/1.5 var(--ui);border-top:1px solid var(--line);margin-top:36px}
-@media (max-width:900px){.controls{grid-template-columns:1fr 1fr}.ex{grid-template-columns:1fr}.reg,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.qa{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.card{padding:16px}header.top{padding-top:28px}.stat b{font-size:1.4rem}}
+details{margin:18px 0 0}
+summary{cursor:pointer;font:700 1rem/1.4 var(--ui);color:var(--accent);padding:10px 0;min-height:44px}
+summary:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* threats */
+.pipe{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.pipe li{flex:1 1 120px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);font:400 .9rem/1.35 var(--ui);color:var(--ink3);transition:border-color .2s,background .2s}
+.pipe li b{display:block;color:var(--ink2);font-size:.95rem}
+.pipe li.on{border-color:var(--accent);background:var(--hl);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--accent)}
+.pipe li.on b{color:var(--ink)}
+.pipe li.on b::after{content:" · affected";font-weight:400;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{font:400 .97rem/1.2 var(--ui);color:var(--ink2);background:var(--surface);border:1px solid var(--ink3);border-radius:99px;padding:10px 15px;min-height:44px;cursor:pointer;transition:background .15s}
+.chip:hover{background:var(--tint)}
+.chip[aria-pressed=true]{background:var(--grad-text);border-color:transparent;color:var(--on-grad);font-weight:700}
+.tdesc{font:400 1.02rem/1.55 var(--ui);color:var(--ink2);margin:0 0 14px;max-width:80ch;min-height:3.1em}
+.res{font:700 .9rem var(--ui)}
+.res.High{color:var(--rose)}.res.Medium{color:var(--amber)}.res.Low{color:var(--accent)}
+.ae{font:400 .88rem/1.45 var(--ui);color:var(--ink3)}
+
+/* practice */
+.q{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.q li{display:grid;grid-template-columns:auto 1fr auto;gap:6px 18px;padding:16px 20px;align-items:start}
+.q li+li{border-top:1px solid var(--line)}
+.q .qn{font:700 .95rem/1.6 var(--ui);color:var(--ink3)}
+.q h3{font:700 1.08rem/1.4 var(--ui);margin:0 0 2px}
+.q p{margin:0;font:400 .97rem/1.5 var(--ui);color:var(--ink2)}
+.q .co{font:400 .88rem/1.4 var(--ui);color:var(--ink3);margin:0 0 4px}
+.verdict{display:flex;align-items:center;gap:6px;font:700 .98rem/1 var(--ui);padding:7px 12px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.verdict svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.verdict.Pass{color:var(--accent)}.verdict.Fail{color:var(--rose)}
+.todo{margin:14px 0 0;padding-left:22px;font:400 1.02rem/1.6 var(--ui);color:var(--ink2);max-width:80ch}
+.todo li{margin:0 0 10px;padding-left:4px}
+.todo b{color:var(--ink)}
+
+/* limits, corrections, update */
+.lim{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.lim li{border-top:1px solid var(--line);padding:14px 0;font:400 1rem/1.55 var(--ui);color:var(--ink2)}
+.lim b{color:var(--ink)}
+.corr{margin:18px 0 0;padding:0;list-style:none;counter-reset:c;display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.corr li{counter-increment:c;border-top:1px solid var(--line);padding:14px 0 14px 34px;position:relative;font:400 .98rem/1.55 var(--ui);color:var(--ink2)}
+.corr li::before{content:counter(c);position:absolute;left:0;top:14px;font:700 .9rem/1.55 var(--ui);color:var(--accent)}
+.corr .w{display:block;font-weight:700;color:var(--ink)}
+.upd{list-style:none;margin:18px 0 0;padding:0}
+.upd li{display:grid;grid-template-columns:150px 1fr;gap:4px 28px;border-top:1px solid var(--line);padding:18px 0}
+.upd .d{font:700 .95rem/1.5 var(--ui);color:var(--ink3);font-variant-numeric:tabular-nums}
+.upd h3{font-size:1.12rem}
+.upd p{margin:6px 0 0;font:400 1rem/1.55 var(--ui);color:var(--ink2);max-width:76ch}
+.upd .s{font-size:.92rem;color:var(--ink3)}
+.cite{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cite>div{min-width:0}
+.cite h3{font:700 1rem/1.3 var(--ui);display:flex;justify-content:space-between;align-items:center;gap:10px}
+pre{margin:6px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font:400 .88rem/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.copy{min-height:36px;padding:0 14px;font-size:.88rem}
+footer{padding:28px 0 52px;color:var(--ink3);font:400 .95rem/1.55 var(--ui);border-top:1px solid var(--line);margin-top:64px}
+
+@media (max-width:980px){
+ .ctl{grid-template-columns:1fr 1fr}.ex{grid-template-columns:1fr}.three,.steps{grid-template-columns:1fr 1fr}
+ .heads{grid-template-columns:1fr 1fr;row-gap:20px}.heads>div:nth-child(3){padding-left:0;border-left:0}
+}
+@media (max-width:700px){
+ .wrap{padding:0 16px}nav.toc ol{padding:0 60px 0 8px}
+ .two,.three,.steps,.grid2,.pulls,.lim,.corr,.cite{grid-template-columns:1fr}
+ .pulls>div+div{border-left:0;border-top:1px solid var(--line)}
+ .ctl{grid-template-columns:1fr}.panel{padding:18px 16px}
+ .band{padding:60px 0 32px}.heads>div,.heads>div+div{padding:0 12px 0 0;border-left:0}.heads>div:nth-child(even){padding:0 0 0 12px;border-left:1px solid rgba(244,250,248,.22)}
+ .upd li{grid-template-columns:1fr}.q li{grid-template-columns:1fr auto}.q .qn{display:none}
+ main section[id]{padding-top:56px}
+ .stack thead{display:none}.stack tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}.stack tr:last-child{border-bottom:0}
+ .stack th,.stack td{display:block;border:0;padding:3px 16px;background:none}.stack th[scope=row]{font-size:1.02rem}
+ .stack td[data-l]::before{content:attr(data-l) ": ";font-weight:700;color:var(--ink)}
+}
+@media (max-width:420px){.q li{grid-template-columns:1fr}.q .verdict{justify-self:start;grid-row:1}}
+@media (max-width:360px){.heads{grid-template-columns:1fr}.heads>div:nth-child(even){padding:0;border-left:0}}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}
+ #flow .pk{display:none}#flowtoggle{display:none}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="wrap">
-<header class="top">
-  <p class="eyebrow">Research report · Ashutosh Pal Singh · 2026</p>
-  <h1>Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures</h1>
-  <p class="lead">Can a fraud detector trained on public Ethereum and Bitcoin data keep working under a formal differential-privacy guarantee, and which setting decides it? Results from 1,296 model configurations, a LINDDUN threat model and an EU regulation map.</p>
-  <nav class="toc" aria-label="Sections">
-    <a href="#explorer">Trade-off explorer</a><a href="#threats">Threat map</a><a href="#regulation">Regulation map</a><a href="#method">Method notes</a><a href="#update">2026 update</a><a href="#cite">Cite</a>
-  </nav>
+<button class="theme" id="theme" type="button" aria-label="Switch to dark theme">
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.4 6.4 0 0 0 10.6 10.6z"/></svg>
+</button>
+
+<header class="band" id="top">
+  <div class="wrap">
+    <h1>Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures</h1>
+    <p class="by">Research report by <b>Ashutosh Pal Singh</b>, 2026</p>
+    <p class="finding">On public Ethereum and Bitcoin fraud data, the setting that decides whether a privately trained detector works <strong>depends on the privacy mechanism</strong>: class balance governs a private random forest, the privacy budget governs a private gradient booster, and the booster wins almost everywhere.</p>
+    <p class="finding2">Detection and privacy can be met together. <b>Justification cannot yet:</b> once trained under privacy, the forest's reasons for flagging a transaction no longer match the reasons of the same model trained without it.</p>
+    <dl class="heads">
+      <div><dt>94.8%</dt><dd>of 540 matched cells won by the private booster over the private forest (Wilcoxon p = 2.9 × 10<sup>−84</sup>)</dd></div>
+      <div><dt>0.001</dt><dd>change in the forest's lift when its budget rises twentyfold, ε 0.5 to 10, on five of six arms</dd></div>
+      <div><dt>1.6–24.5%</dt><dd>of non-private performance lost by the booster at ε 10, against 62.0–91.5% for the forest</dd></div>
+      <div><dt>1,296</dt><dd>configurations on four public datasets across two chains, with none failing</dd></div>
+    </dl>
+  </div>
 </header>
 
+<nav class="toc" aria-label="Sections">
+  <ol>
+    <li><a href="#problem">Problem</a></li><li><a href="#method">Method</a></li><li><a href="#findings">Results</a></li><li><a href="#threats">Threat model</a></li><li><a href="#practice">For compliance teams</a></li><li><a href="#limits">Limits</a></li><li><a href="#corrections">Corrections</a></li><li><a href="#update">2026 update</a></li><li><a href="#cite">Cite</a></li>
+  </ol>
+</nav>
+
 <main id="main">
-<section aria-labelledby="qa-h">
-  <h2 id="qa-h" class="sr">Question and answer</h2>
-  <div class="qa">
-    <div class="card"><span class="tag">The question</span><p>A crypto firm in the EU must detect market abuse under MiCA, minimise personal data under the GDPR, and justify each report under Delegated Regulation (EU) 2025/885. Differential privacy offers one dial, the budget ε, for the privacy side. Does detection survive it, and is ε the dial that matters?</p></div>
-    <div class="card ans"><span class="tag">The answer</span><p>It depends on the privacy mechanism, not on the data. For a private random forest the budget barely moves anything and the class balance decides whether it detects at all. For a private gradient booster the budget matters and the balance hardly does. The booster won 94.8% of 540 matched cells. Detection and privacy can be met together; justification cannot yet, because the private forest's reasons do not match the non-private model's.</p></div>
-  </div>
-  <div class="stats" id="stats"></div>
-</section>
+<div class="wrap">
 
-<section id="explorer" aria-labelledby="ex-h" class="card">
-  <h2 id="ex-h">Trade-off explorer</h2>
-  <p class="sub">Pick a dataset, a mechanism, a privacy budget and a training balance. Every number is from the report's tables (Tables 11 to 17). Lift is PR-AUC divided by the fraud rate, so 1 is chance; at or below 1.30 nothing was learned. Values the report only plots, and does not tabulate, are left out.</p>
-  <form class="controls" id="ctl" onsubmit="return false">
-    <div><label class="lbl" for="arm">Dataset and split</label><select id="arm"></select></div>
-    <fieldset><legend>Mechanism</legend><div class="seg">
-      <label><input type="radio" name="mech" value="booster" checked><span>DP booster</span></label>
-      <label><input type="radio" name="mech" value="forest"><span>DP forest</span></label></div></fieldset>
-    <fieldset><legend>Privacy budget ε</legend><div class="seg" id="epsSeg"></div></fieldset>
-    <fieldset><legend>Training balance</legend><div class="seg">
-      <label><input type="radio" name="bal" value="natural" checked><span>Natural</span></label>
-      <label><input type="radio" name="bal" value="parity"><span>Parity</span></label></div></fieldset>
-  </form>
-  <div class="ex">
-    <div>
-      <figure class="fig">
-        <svg id="c1" viewBox="0 0 560 300" role="img" aria-labelledby="c1t c1d"><title id="c1t">Lift against the privacy budget</title><desc id="c1d"></desc></svg>
-        <figcaption id="c1cap"></figcaption>
-      </figure>
-      <figure class="fig" style="margin-top:18px">
-        <svg id="c2" viewBox="0 0 560 290" role="img" aria-labelledby="c2t c2d"><title id="c2t">Lift at ε 10 on every dataset, natural balance against parity</title><desc id="c2d"></desc></svg>
-        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>DP gradient booster</span><span><i class="sw" style="background:var(--burg)"></i>DP random forest</span><span>● natural balance · ○ parity · dashed line: 1.30 floor</span></div>
-        <figcaption>All 24 ε 10 cells in Table 11. The selected dataset is shaded.</figcaption>
-      </figure>
+<section id="problem" aria-labelledby="pr-h">
+  <h2 id="pr-h">A public ledger makes fraud easy to see and privacy hard to keep</h2>
+  <div class="two" style="margin-top:20px">
+    <div class="side">
+      <h3>Why detection is easy</h3>
+      <p class="prose">Every Ethereum and Bitcoin transaction is public, timestamped and permanent. Anyone can rebuild a wallet's history and turn it into features, and analysts and block explorers tag the wallets they believe are fraudulent.</p>
+      <ul class="ui">
+        <li><b>1,026,867 Ethereum transactions</b> from 9,374 wallets, 2017 to 2024, in the primary dataset alone.</li>
+        <li><b>139 usable features</b> per transaction after cleaning, from 171 released columns.</li>
+        <li>Labels come from Etherscan tags, which is also their weakness: the detector learns what was tagged, not fraud itself.</li>
+      </ul>
     </div>
-    <div class="costs" id="costs" aria-live="polite"></div>
+    <div class="side">
+      <h3>Why privacy is hard</h3>
+      <p class="prose">Pseudonymous is not anonymous. The same openness that helps the detector exposes the people behind the wallets, and nothing on the ledger can be taken back.</p>
+      <ul class="ui">
+        <li><b>989,484 of 1,026,867 records</b> carry a unique feature vector, so aggregate features alone can single a person out (threat T2, measured).</li>
+        <li>Clustering heuristics link wallets to real-world actors (T1).</li>
+        <li>The ledger is immutable, so GDPR Article 17 erasure cannot be met at source (T3).</li>
+      </ul>
+    </div>
   </div>
-</section>
 
-<section id="threats" aria-labelledby="th-h" class="card">
-  <h2 id="th-h">LINDDUN threat map</h2>
-  <p class="sub">Seven privacy threats elicited over the detection pipeline (ledger → features → training → model → scoring → supervisor), and the ten controls traced to them. Choose a threat to see its controls. Three controls stay at high residual risk and are recorded as unmet.</p>
-  <div class="chips" id="chips" role="group" aria-label="Filter controls by threat"></div>
-  <p class="tdesc" id="tdesc"></p>
-  <div class="tw"><table>
-    <caption class="sr">Controls, the threats they answer, residual risk and assessment</caption>
-    <thead><tr><th scope="col">Control</th><th scope="col">What it does</th><th scope="col">Threats</th><th scope="col">Residual risk</th><th scope="col">Actionable · Evidenced · Proportionate</th></tr></thead>
-    <tbody id="ctab"></tbody></table></div>
-  <details><summary>GDPR Article 5 assessment</summary><div class="tw"><table><thead><tr><th scope="col">Principle</th><th scope="col">How the pipeline addresses it</th><th scope="col">Residual</th></tr></thead><tbody id="a5"></tbody></table></div></details>
-</section>
-
-<section id="regulation" aria-labelledby="rg-h">
-  <h2 id="rg-h">Regulation map</h2>
-  <p class="sub">Three instruments that the literature often blurs, pulling in different directions on one detector.</p>
-  <div class="reg" id="reg"></div>
-  <ul class="tensions" id="tens"></ul>
-  <details><summary>The five fraud types, their signatures, obligations and privacy constraints</summary><div class="tw"><table><thead><tr><th scope="col">Fraud type</th><th scope="col">On-chain signature</th><th scope="col">Obligation</th><th scope="col">Privacy constraint</th></tr></thead><tbody id="ft"></tbody></table></div></details>
+  <h3 style="margin-top:40px;font-size:1.35rem">Three rules pull one detector three ways</h3>
+  <p class="prose muted ui">A crypto-asset firm in the EU answers to all three at once, and the literature often blurs them.</p>
+  <div class="pulls" id="pulls"></div>
+  <ul class="tens" id="tens"></ul>
+  <p class="dial">Differential privacy offers one dial for the privacy side: the budget ε, where smaller means a stronger guarantee. The report asks what turning that dial costs in detection, and whether it is even the dial that matters.</p>
 </section>
 
 <section id="method" aria-labelledby="me-h">
-  <h2 id="me-h">Method notes for reviewers</h2>
-  <p class="sub">The three things that most change the numbers: label leakage, how the split is cut, and where the labels come from.</p>
-  <div class="grid3">
-    <div class="card"><h3>Leakage control</h3>
-      <p>A column called <code>flag</code> correlates with the target at 1.0000: it is the class label shipped as a feature. Because the corpus ships one file per class, it looks constant inside each file and survives ordinary screening.</p>
-      <ul><li>Two independent signatures: constant within class but different across classes, and |Pearson r| ≥ 0.98 with the label.</li><li>Row-index columns that encode file order are dropped.</li><li>Missing values are imputed from the training partition only.</li><li>26 heavy-tailed columns are compressed by signed log1p; one reached 1.23 × 10<sup>45</sup> and would otherwise become missing in float32.</li></ul></div>
-    <div class="card"><h3>Split construction</h3>
-      <p>On the primary dataset, block order is confounded with a sampling artefact: fraud wallets cluster in one period (59.01% fraud in the ninth block decile) against legitimate transactions sampled across all of history. No temporal cut gives comparable base rates.</p>
-      <div class="tw" style="margin-top:8px"><table><thead><tr><th scope="col">Train share</th><th scope="col">Train fraud</th><th scope="col">Test fraud</th></tr></thead><tbody id="cuts"></tbody></table></div>
-      <p style="margin-top:8px">So the primary arm is a stratified random split at the natural 8.647% rate, paired with a temporal arm. The same booster scores lift 11.41 on the random split and 1.82 on the temporal one: split design moves the result more than any model choice.</p></div>
-    <div class="card"><h3>Dataset provenance</h3>
-      <div class="tw"><table><thead><tr><th scope="col">Dataset and labels</th><th scope="col">Rows</th><th scope="col">Fraud</th></tr></thead><tbody id="ds"></tbody></table></div>
-      <p style="margin-top:8px">Only Elliptic's labels are independent of Etherscan. Because fraud rates differ, cross-dataset claims are confined to resampled columns. A membership audit under a temporal split measures the calendar, not the model: the blind baseline separates train from test at 0.9459 and 0.9983.</p></div>
+  <h2 id="me-h">How it was tested</h2>
+  <p class="lede">Six dataset arms, two private learners, every combination of budget and class balance, three seeds each, and a non-private control at every balance. The test set is never resampled, so every number describes deployment at the natural fraud rate.</p>
+  <figure class="flowfig" id="flowfig">
+    <div class="flowbar"><p>Method, in the order it runs</p><button class="btn" type="button" id="flowtoggle" aria-pressed="false">Pause animation</button></div>
+    <svg id="flow" role="img" aria-labelledby="flow-t flow-d"><title id="flow-t">Method flow diagram</title><desc id="flow-d">Six stages in order. One: four public datasets on two chains. Two: leakage control, which removes the label shipped as a feature and screens for proxies, leaving 139 features on the primary dataset. Three: a stratified random split on four arms and a temporally ordered split on two, six arms in all. Four: the grid, 2 mechanisms times 5 budgets times 6 balances times 3 seeds, 180 private runs per arm, plus 36 non-private control runs, 216 per arm and 1,296 in total. Five: utility measured as lift, PR-AUC divided by the chance level, with 1.30 as the floor. Six: a privacy audit by one-run canary auditing and membership inference with a blind baseline.</desc></svg>
+  </figure>
+  <ol class="steps">
+    <li><h3>Four datasets, two chains</h3>BCCC-DeFiFraudTrans-2025 is the primary set. Farrugia brings independent Ethereum labels; Elliptic brings Bitcoin and analyst labels; Elliptic2 brings structure only. A finding on one corpus cannot be told apart from a property of that corpus, so the controls are the point.</li>
+    <li><h3>Leakage control</h3>A column called <code>flag</code> correlates with the target at 1.0000: it is the label, shipped as a feature, and it looks constant inside each per-class file. Every column is screened by two signatures, row-index columns are dropped, and one value reaching 1.23 × 10<sup>45</sup> is compressed rather than lost in float32.</li>
+    <li><h3>Two split designs</h3>On the primary set, block order mixes time with a sampling artefact: one block decile is 59.01% fraud. No temporal cut gives comparable base rates, so a stratified random split is primary and the temporal split is reported beside it.</li>
+    <li><h3>The grid</h3>Budgets ε 0.5, 1, 3, 5 and 10; training balances natural, 50, 20, 10, 5 and 2 per cent; three seeds. Balance changes only by dropping rows, never by synthesis. Holding arm, budget, balance and seed fixed gives 540 booster–forest pairs.</li>
+    <li><h3>Utility as lift</h3>At 8.647% fraud, flagging nothing scores 91.353% accuracy, so accuracy is useless here. Lift is PR-AUC over the chance level: 1 is chance, and at or below 1.30 nothing was learned.</li>
+    <li><h3>Audit, not declaration</h3>A declared ε says what a mechanism was configured to promise. A one-run canary audit measures what an attacker achieves, and a membership audit with a blind baseline says whether that measurement means anything.</li>
+  </ol>
+</section>
+
+<section id="findings" aria-labelledby="re-h">
+  <h2 id="re-h">What the 1,296 runs show</h2>
+  <p class="lede">Every value below comes from the report's tables or text. Where a chart uses values the report only plots, they are marked as read from Figure 7 or 8, with their precision.</p>
+
+  <div class="part panel" id="explorer">
+    <h3 style="font-size:1.4rem">Explore any cell of the grid</h3>
+    <p class="take ui" style="color:var(--ink2);max-width:80ch">Pick a dataset arm, a mechanism, a budget and a training balance. The report covers the budget at the natural balance (Figure 7) and the balance at ε 10 (Figure 8); ε 10 at natural and at parity is tabulated (Table 11).</p>
+    <form class="ctl" id="ctl" onsubmit="return false">
+      <div><label class="lbl" for="arm">Dataset and split</label><select id="arm"></select></div>
+      <fieldset><legend>Mechanism</legend><div class="seg">
+        <label><input type="radio" name="mech" value="booster" checked><span>DP booster</span></label>
+        <label><input type="radio" name="mech" value="forest"><span>DP forest</span></label></div></fieldset>
+      <fieldset><legend>Privacy budget ε</legend><div class="seg" id="epsSeg"></div></fieldset>
+      <fieldset><legend>Training balance (fraud share)</legend><div class="seg" id="balSeg"></div></fieldset>
+    </form>
+    <div class="ex">
+      <div>
+        <figure class="chart">
+          <h3 id="a1h">Lift against the budget, natural balance</h3>
+          <svg class="c" id="a1" role="img" aria-labelledby="a1t a1d"><title id="a1t">Lift against the privacy budget at the natural balance</title><desc id="a1d"></desc></svg>
+          <figcaption id="a1c"></figcaption>
+        </figure>
+        <figure class="chart">
+          <h3>Lift against training balance, ε 10</h3>
+          <svg class="c" id="a2" role="img" aria-labelledby="a2t a2d"><title id="a2t">Lift against training class balance at epsilon 10</title><desc id="a2d"></desc></svg>
+          <figcaption id="a2c"></figcaption>
+        </figure>
+        <ul class="key">
+          <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="b ln" x1="0" y1="7" x2="18" y2="7"/><circle class="b" cx="9" cy="7" r="4.5"/></svg>DP gradient booster (circles)</li>
+          <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="f ln" x1="0" y1="7" x2="18" y2="7"/><rect class="f" x="4.5" y="2.5" width="9" height="9"/></svg>DP random forest (squares)</li>
+          <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="fl" x1="0" y1="7" x2="18" y2="7"/></svg>1.30 floor: nothing learned at or below</li>
+          <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle cx="9" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="2"/></svg>selected cell</li>
+        </ul>
+      </div>
+      <div class="read" id="read" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <figure class="part chart" id="dials">
+    <h3>Each mechanism answers to the dial the other ignores</h3>
+    <p class="take">Every forest point sits right of 1, where class balance moves lift more than the budget; every booster point sits left of it, where the budget dominates. The tests agree: the budget is significant for the booster on <span id="kw1"></span>.</p>
+    <svg class="c" id="c-dial" role="img" aria-labelledby="dt dd"><title id="dt">Variance ratio of class balance to privacy budget, by arm and mechanism, log scale</title><desc id="dd"></desc></svg>
+    <ul class="key">
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="b" cx="9" cy="7" r="5"/></svg>DP gradient booster</li>
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="f" x="4" y="2" width="10" height="10"/></svg>DP random forest</li>
+    </ul>
+    <figcaption>Ratio of the variance in lift due to class balance over the variance due to the budget. Source: Table 12 (ratios) and Table 13 (Kruskal-Wallis tests, p &lt; 0.05).</figcaption>
+  </figure>
+
+  <div class="part grid2" id="versus">
+    <figure class="chart">
+      <h3>The booster beats the forest in 94.8% of matched cells</h3>
+      <p class="take" id="vs-take"></p>
+      <svg class="c" id="c-waffle" role="img" aria-labelledby="wt wd"><title id="wt">540 matched cells, booster higher or not</title><desc id="wd"></desc></svg>
+      <ul class="key">
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="b" x="3" y="1" width="12" height="12" rx="2"/></svg>booster higher</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="f o" x="3.5" y="1.5" width="11" height="11" rx="2" stroke-width="2"/></svg>forest equal or higher</li>
+      </ul>
+      <figcaption>One square per matched cell (same arm, ε, balance and seed). The report gives the share, not the order of cells, so squares are sorted rather than placed. 94.8% of 540 is 512 cells. Source: Section 5.5.</figcaption>
+    </figure>
+    <figure class="chart">
+      <h3>At ε 10 the gap is 2.6 to 10.5 times in lift</h3>
+      <p class="take">At the natural balance the forest sits at chance on all three Elliptic arms, where the booster reaches lift 8.31 and 10.51.</p>
+      <svg class="c" id="c-dumb" role="img" aria-labelledby="mt md"><title id="mt">Lift at epsilon 10, natural balance, booster against forest by arm</title><desc id="md"></desc></svg>
+      <figcaption>Ratios are those stated in Section 5.5; lift values from Table 11.</figcaption>
+    </figure>
+  </div>
+
+  <figure class="part chart" id="cost">
+    <h3>Privacy costs the forest ten times what it costs the booster</h3>
+    <p class="take">At ε 10 the booster keeps at least three quarters of its non-private performance on every arm; the forest loses more than half on every arm and up to 91.5%.</p>
+    <svg class="c" id="c-cost" role="img" aria-labelledby="ct cd"><title id="ct">Percentage of non-private performance lost at epsilon 10, by arm</title><desc id="cd"></desc></svg>
+    <ul class="key">
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect x="0" y="3" width="18" height="8" style="fill:url(#kgrad)"/><defs><linearGradient id="kgrad"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs></svg>Booster, natural balance</li>
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="f" x="0" y="3" width="18" height="8"/></svg>Forest, natural balance</li>
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M9 1.5 14.5 7 9 12.5 3.5 7z" fill="none" stroke="currentColor" stroke-width="2"/></svg>same mechanism at parity</li>
+    </ul>
+    <figcaption>Source: Table 14. The report has no row for elliptic2_random, where nothing was learned by any model.</figcaption>
+  </figure>
+
+  <div class="part grid2" id="split">
+    <figure class="chart">
+      <h3>The split moves the result more than any model choice</h3>
+      <p class="take">The same booster on the same data scores 11.41 on a random split and 1.82 on a temporal one. On Elliptic the temporal arm scores higher, because chance falls across time.</p>
+      <svg class="c" id="c-slope" role="img" aria-labelledby="st sd"><title id="st">Lift under a random and a temporal split</title><desc id="sd"></desc></svg>
+      <ul class="key">
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="b ln" x1="0" y1="7" x2="18" y2="7"/><circle class="b" cx="9" cy="7" r="4"/></svg>BCCC, DP booster</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="np ln" x1="0" y1="7" x2="18" y2="7" stroke-dasharray="4 3"/><path class="np" d="M9 2.5 13.5 7 9 11.5 4.5 7z"/></svg>BCCC, non-private control</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="tl ln" x1="0" y1="7" x2="18" y2="7" stroke-dasharray="1.5 3"/><circle class="tl o" cx="9" cy="7" r="4" stroke-width="2"/></svg>Elliptic, DP booster</li>
+      </ul>
+      <figcaption>Lift at ε 10, natural balance. Source: Section 5.7 and Table 11.</figcaption>
+    </figure>
+    <figure class="chart">
+      <h3>No temporal cut gives comparable fraud rates</h3>
+      <p class="take">At every cut the test set carries far more fraud than training, because fraud wallets cluster in one period. That is a sampling artefact, not drift.</p>
+      <svg class="c" id="c-cuts" role="img" aria-labelledby="kt kd"><title id="kt">Train and test fraud rate at five temporal cut points</title><desc id="kd"></desc></svg>
+      <ul class="key">
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="np o" cx="9" cy="7" r="4.5" stroke-width="2"/></svg>train fraud rate</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="f" cx="9" cy="7" r="4.5"/></svg>test fraud rate</li>
+      </ul>
+      <figcaption>Primary dataset, full block range. The 70% cut matches the temporal arm's chance level of 0.27227 (see Corrections). Source: Table 8.</figcaption>
+    </figure>
+  </div>
+
+  <div class="part" id="audit">
+    <h3 style="font-size:1.4rem">The privacy audit: no leakage found, and a weak attack</h3>
+    <p class="take ui" style="max-width:80ch;color:var(--ink2)">Read naively, the audit says the guarantees hold comfortably. The control says otherwise: an unprotected model also audits near zero, so the attack is weak rather than the models proven safe. Membership audits are only meaningful where train and test cannot be told apart without the model.</p>
+    <div class="grid2" style="margin-top:18px">
+      <figure class="chart">
+        <h3>Highest audited ε: 0.014 for any private model</h3>
+        <p class="take">The unprotected forest, whose true ε is unbounded, audits at only 0.244.</p>
+        <svg class="c" id="c-aud" role="img" aria-labelledby="ut ud"><title id="ut">Audited epsilon by mechanism and declared epsilon</title><desc id="ud"></desc></svg>
+        <figcaption>One-run audit (Steinke, Nasr and Jagielski, 2023), six arms pooled, three seeds, 126 runs. Guess accuracy 0.5 means the attacker learned nothing. Source: Table 16.</figcaption>
+      </figure>
+      <figure class="chart">
+        <h3>Under a temporal split, the audit measures the calendar</h3>
+        <p class="take">A model that never sees the detector separates train from test at 0.9459 and 0.9983 on the temporal arms, so their membership results are invalid.</p>
+        <svg class="c" id="c-blind" role="img" aria-labelledby="bt bd"><title id="bt">Blind baseline AUC by arm</title><desc id="bd"></desc></svg>
+        <figcaption>Blind baseline: AUC of a model separating train from test records using features alone. Source: Table 17.</figcaption>
+      </figure>
+    </div>
+    <figure class="chart" style="margin-top:28px">
+      <h3>Where the audit is valid, privacy suppresses the leak the unprotected model shows</h3>
+      <p class="take">On the four random arms the non-private forest shows positive advantage in both classes, up to +0.181; no private model exceeds 0.049.</p>
+      <svg class="c" id="c-mem" role="img" aria-labelledby="mmt mmd"><title id="mmt">Membership advantage by arm</title><desc id="mmd"></desc></svg>
+      <ul class="key">
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><path class="np" d="M9 1.5 14.5 7 9 12.5 3.5 7z"/></svg>non-private forest, fraud class</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><path class="np o" d="M9 2 14 7 9 12 4 7z" stroke-width="2"/></svg>non-private forest, legitimate class</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="b" cx="9" cy="7" r="4.5"/></svg>largest magnitude, any private model</li>
+      </ul>
+      <figcaption>Signed advantage = 2 × AUC − 1 within each class. Shaded rows are temporal arms, where the blind baseline makes the result invalid. Source: Table 17.</figcaption>
+    </figure>
+  </div>
+
+  <div class="part">
+    <h3>A non-result, reported</h3>
+    <p class="prose ui" style="color:var(--ink2)">Every elliptic2_random configuration sits between lift 1.00 and 1.13, below the 1.30 floor, the non-private controls included (1.05 and 1.09). Its ten features are structural only, because the node attributes sit in a 5.3 GB background file that was not loaded. The features are insufficient; the dataset is not shown to be undetectable.</p>
   </div>
 </section>
 
+<section id="threats" aria-labelledby="th-h">
+  <h2 id="th-h">Threat model: seven privacy threats, ten controls</h2>
+  <p class="lede">LINDDUN categories iterated over the detection pipeline, from the public ledger to the regulator. Choose a threat to see the pipeline elements it touches and the controls that answer it. Three controls stay at high residual risk and are recorded as unmet rather than presented as met.</p>
+  <div class="panel" style="margin-top:20px">
+    <ol class="pipe" id="pipe" aria-label="Pipeline elements"></ol>
+    <div class="chips" id="chips" role="group" aria-label="Filter controls by threat"></div>
+    <p class="tdesc" id="tdesc" aria-live="polite"></p>
+    <div class="tw"><table class="stack">
+      <caption class="sr">Controls, the threats they answer, residual risk and assessment</caption>
+      <thead><tr><th scope="col">Control</th><th scope="col">What it does</th><th scope="col">Threats</th><th scope="col">Residual risk</th><th scope="col">Actionable · Evidenced · Proportionate</th></tr></thead>
+      <tbody id="ctab"></tbody></table></div>
+    <details><summary>GDPR Article 5 assessment</summary><div class="tw"><table><thead><tr><th scope="col">Principle</th><th scope="col">How the pipeline addresses it</th><th scope="col">Residual</th></tr></thead><tbody id="a5"></tbody></table></div></details>
+  </div>
+</section>
+
+<section id="practice" aria-labelledby="pa-h">
+  <h2 id="pa-h">What it means for a compliance team</h2>
+  <p class="lede" id="scen"></p>
+  <ol class="q" id="qs"></ol>
+  <h3 style="margin-top:34px">What to do, in order</h3>
+  <ol class="todo">
+    <li><b>Find which parameter binds for your learner before tuning either.</b> For a random-split forest, effort spent choosing a budget is largely wasted; rebalance by discarding majority rows, never by synthesis (C6). For a greedy booster, rebalancing buys almost nothing; spend the effort on the budget and record it (C3).</li>
+    <li><b>Report an audited guarantee, not only a declared ε.</b> Run membership audits only where a blind baseline sits at chance, which rules out temporal splits (C5).</li>
+    <li><b>Do not cite a private model's feature importance as the basis of a suspicious transaction report.</b> Record that the explanation is not stable under privacy (C7).</li>
+    <li><b>Choose the operating point from the cost of a missed fraud against a false accusation</b>, and record the alert-to-fraud ratio; 1.6 to 14.5 was measured (C8).</li>
+    <li><b>Write down what the pipeline cannot do:</b> erasure at source (C9), a processing notice (C10) and feature bounds declared in advance (C4) remain high residual risk.</li>
+  </ol>
+  <details><summary>The five fraud types, their on-chain signatures, obligations and privacy constraints</summary><div class="tw"><table class="stack"><thead><tr><th scope="col">Fraud type</th><th scope="col">On-chain signature</th><th scope="col">Obligation</th><th scope="col">Privacy constraint</th></tr></thead><tbody id="ft"></tbody></table></div></details>
+</section>
+
+<section id="limits" aria-labelledby="li-h">
+  <h2 id="li-h">Limits and threats to validity</h2>
+  <ul class="lim">
+    <li><b>Construct validity is weakest.</b> The primary labels are Etherscan tags, a proxy for fraud rather than fraud. The control datasets use other label sources but measure different populations, so they cannot validate the primary labels directly.</li>
+    <li><b>One mechanism is a reimplementation.</b> The booster follows Grislain and Gonzalvez (2021) in NumPy because their code no longer builds. Its accounting is basic composition, so its budgets are conservative, but implementation quality cannot be fully separated from mechanism.</li>
+    <li><b>Feature bounds come from the training data.</b> That spends a little budget the reported ε does not count. Declaring bounds in advance (C4) would make the guarantee exact.</li>
+    <li><b>Two tree ensembles, two chains.</b> Nothing transfers to linear or neural private learners, or to chains with different fees or finality, without testing.</li>
+    <li><b>Controls differ in more than labels.</b> The control datasets also differ in size and chain, so those factors are confounded.</li>
+    <li><b>The audit is a lower bound from a weak attack.</b> Canaries are ordinary records, not crafted worst cases. It found no leakage beyond the declared budget; it does not prove there is none.</li>
+    <li><b>The temporal split is confounded.</b> On the primary set, time order mixes with how wallets were sampled, so the temporal arm is not clean training on the past to predict the future.</li>
+    <li><b>The threat model is one pipeline, assessed by its author</b>, at the level of LINDDUN GO rather than full threat trees.</li>
+    <li><b>Nothing was re-run for this page.</b> The values are transcribed from the report; the experiment code is not published here.</li>
+  </ul>
+</section>
+
+<section id="corrections" aria-labelledby="co-h">
+  <h2 id="co-h">Corrections to the written report</h2>
+  <p class="lede">Checking every table against the text turned up places where the two disagree. This page follows the tables throughout; each correction names where the written text differs.</p>
+  <ol class="corr" id="notes"></ol>
+</section>
+
 <section id="update" aria-labelledby="up-h">
-  <h2 id="up-h">2026 update</h2>
-  <p class="sub">What changed around the work since its data was collected. Each item is checked against the primary source, accessed 2 December 2026.</p>
+  <h2 id="up-h">The 2026 update</h2>
+  <p class="lede">What has changed around the work since its data was collected. Each item is checked against its primary source, accessed 2 December 2026.</p>
   <ul class="upd" id="upd"></ul>
 </section>
 
-<section aria-labelledby="nt-h" class="card">
-  <h2 id="nt-h">Notes on internal consistency</h2>
-  <p class="sub">Found while transcribing the tables. Where text and table disagree, this page uses the table.</p>
-  <details><summary>Show the notes</summary><ul class="notes" id="notes"></ul></details>
-</section>
-
 <section id="cite" aria-labelledby="ci-h">
-  <h2 id="ci-h">Cite</h2>
-<pre>Pal Singh, A. (2026) Fraud Detection in Decentralised Finance:
-Privacy-Aware Analytics and Security Measures. Research report.
-https://itsashutoshpsingh.github.io/defi-fraud-detection-differential-privacy/</pre>
-  <p class="sub">This page and <a href="https://github.com/itsashutoshpsingh/defi-fraud-detection-differential-privacy">its repository</a> present the report's results. The experiment code is not included and nothing was re-run.</p>
+  <h2 id="ci-h">How to cite</h2>
+  <div class="cite" style="margin-top:16px">
+    <div><h3>Reference <button class="btn copy" type="button" data-copy="ref">Copy</button></h3>
+<pre id="ref">Pal Singh, A. (2026) Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures. Research report. Available at: https://itsashutoshpsingh.github.io/portfolio/live/defi-fraud-detection-differential-privacy/</pre></div>
+    <div><h3>BibTeX <button class="btn copy" type="button" data-copy="bib">Copy</button></h3>
+<pre id="bib">@techreport{palsingh2026defi,
+  author = {Pal Singh, Ashutosh},
+  title  = {Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures},
+  year   = {2026},
+  type   = {Research report},
+  url    = {https://itsashutoshpsingh.github.io/portfolio/live/defi-fraud-detection-differential-privacy/}
+}</pre></div>
+  </div>
+  <p class="ui muted" style="margin-top:16px">This page and <a href="https://github.com/itsashutoshpsingh/defi-fraud-detection-differential-privacy">its repository</a> present the report's results; every value is transcribed from it and checked by tests.</p>
 </section>
-</main>
-<footer>© 2026 Ashutosh Pal Singh. Written content © Ashutosh Pal Singh; code MIT. Fonts: Gelasio and Carlito, SIL Open Font License.</footer>
-</div>
 
-<script type="application/json" id="results">{"source":{"author":"Ashutosh Pal Singh","year":2026,"title":"Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures","type":"Research report","note":"Every value below is transcribed by hand from the report's tables and text. Table and section numbers refer to the report. Nothing was re-run."},"grid":{"epsilons":[0.5,1,3,5,10],"balances":["natural","50%","20%","10%","5%","2%"],"seeds":3,"arms":6,"private_mechanisms":2,"non_private_controls":2,"stated_per_arm":216,"stated_matched_pairs":540,"stated_total":1296,"lift_floor":1.3,"where":"Sections 3.4 and 5.1; Appendix D"},"mechanisms":{"booster":{"label":"DP gradient booster","basis":"Grislain and Gonzalvez (2021), reimplemented in NumPy; splits chosen from the data by the exponential mechanism, so budget is spent on structure"},"forest":{"label":"DP random forest","basis":"Fletcher and Islam (2017) via diffprivlib; random split points, budget spent only on leaf labels"}},"datasets":[{"id":"bccc","name":"BCCC-DeFiFraudTrans-2025","chain":"Ethereum","labels":"Etherscan tags","rows":1026867,"fraud":88793,"legit":938074,"fraud_rate_pct":8.647,"wallets":9374,"years":"2017 to 2024","documented_features":79,"released_columns":171,"usable_features":139,"role":"Primary"},{"id":"farrugia","name":"Farrugia accounts","chain":"Ethereum","labels":"Etherscamdb and Etherscan phishing list","rows":9841,"fraud":2179,"fraud_rate_pct":22.142,"usable_features":37,"role":"Control: independent labels, high fraud rate"},{"id":"elliptic","name":"Elliptic","chain":"Bitcoin","labels":"Professional analysts","rows_total":203769,"rows_unlabelled":157205,"rows":46564,"fraud":4545,"fraud_rate_pct":9.761,"usable_features":165,"time_steps":49,"role":"Control: cross-chain, independent labels, real time index"},{"id":"elliptic2","name":"Elliptic2 (subgraphs)","chain":"Bitcoin","labels":"Elliptic","fraud_rate_pct":2.329,"usable_features":10,"role":"Control: structural subgraph features only"}],"arms":[{"id":"bccc_random","dataset":"bccc","split":"Stratified random","chance":0.08615},{"id":"bccc_temporal","dataset":"bccc","split":"Temporally ordered","chance":0.27227},{"id":"farrugia_random","dataset":"farrugia","split":"Stratified random","chance":0.2235},{"id":"elliptic_random","dataset":"elliptic","split":"Stratified random","chance":0.09735},{"id":"elliptic_temporal","dataset":"elliptic","split":"Temporally ordered","chance":0.06292},{"id":"elliptic2_random","dataset":"elliptic2","split":"Stratified random","chance":0.02329}],"lift_eps10":{"where":"Table 11. Lift = PR-AUC / chance, at epsilon 10","rows":{"bccc_random":{"booster_natural":11.41,"booster_parity":11.32,"forest_natural":4.32,"forest_parity":4.34},"bccc_temporal":{"booster_natural":1.82,"booster_parity":1.65,"forest_natural":1.34,"forest_parity":1.27},"farrugia_random":{"booster_natural":4.14,"booster_parity":4.02,"forest_natural":1.17,"forest_parity":1.96},"elliptic_random":{"booster_natural":8.31,"booster_parity":7.77,"forest_natural":1,"forest_parity":5.65},"elliptic_temporal":{"booster_natural":10.51,"booster_parity":10.42,"forest_natural":1,"forest_parity":4.42},"elliptic2_random":{"booster_natural":1.11,"booster_parity":1.08,"forest_natural":1,"forest_parity":1.08}}},"budget_change_natural":{"where":"Section 5.2. Change in lift from epsilon 0.5 to 10 at the natural balance, where the text states it","booster":{"elliptic_random":1.78,"farrugia_random":1.3,"elliptic_temporal":1.15},"forest":{"bccc_random":0.001,"bccc_temporal":0.001,"farrugia_random":0.018,"elliptic_random":0.001,"elliptic_temporal":0.001,"elliptic2_random":0.001}},"privacy_cost_pct_eps10":{"where":"Table 14. Percentage of non-private performance lost at epsilon 10 (no row for elliptic2_random)","rows":{"bccc_random":{"booster_natural":1.6,"booster_parity":2.5,"forest_natural":62.8,"forest_parity":62.6},"bccc_temporal":{"booster_natural":24.5,"booster_parity":34.2,"forest_natural":62,"forest_parity":59.1},"farrugia_random":{"booster_natural":6.9,"booster_parity":9.4,"forest_natural":73.6,"forest_parity":55.7},"elliptic_random":{"booster_natural":17.8,"booster_parity":22.8,"forest_natural":90,"forest_parity":43.5},"elliptic_temporal":{"booster_natural":14,"booster_parity":16.1,"forest_natural":91.5,"forest_parity":62.7}}},"variance_ratio":{"where":"Table 12 (ratio of variance in lift due to class balance over variance due to budget; above 1 means balance governs). booster_fig9 holds the two-decimal labels printed on Figure 9","rows":{"bccc_random":{"forest":31749.6,"booster":0.2,"booster_fig9":0.22,"forest_seed_sd":0.9805,"booster_seed_sd":0.0384},"bccc_temporal":{"forest":20.6,"booster":0.5,"booster_fig9":0.46,"forest_seed_sd":0.2609,"booster_seed_sd":0.1077},"farrugia_random":{"forest":2207.9,"booster":0.1,"booster_fig9":0.11,"forest_seed_sd":0.2599,"booster_seed_sd":0.1831},"elliptic_random":{"forest":3644225.8,"booster":0.1,"booster_fig9":0.11,"forest_seed_sd":0.1536,"booster_seed_sd":0.3359},"elliptic_temporal":{"forest":5230.4,"booster":0.2,"booster_fig9":0.25,"forest_seed_sd":0.3452,"booster_seed_sd":0.3705},"elliptic2_random":{"forest":2404.4,"booster":0.1,"booster_fig9":0.08,"forest_seed_sd":0.0024,"booster_seed_sd":0.0213}}},"kruskal_wallis":{"where":"Table 13. p is an upper bound when p_lt is true; effect is epsilon-squared, null where the report records none","rows":{"bccc_random":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.82},"booster_balance":{"p":0.035,"effect":0.08},"forest_budget":{"p":0.984,"effect":null},"forest_balance":{"p":0.464,"effect":null}},"bccc_temporal":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.32},"booster_balance":{"p":0.011,"effect":0.12},"forest_budget":{"p":0.74,"effect":null},"forest_balance":{"p":0.038,"effect":0.08}},"farrugia_random":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.86},"booster_balance":{"p":0.274,"effect":null},"forest_budget":{"p":0.759,"effect":null},"forest_balance":{"p":0.0001,"p_lt":true,"effect":0.39}},"elliptic_random":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.84},"booster_balance":{"p":0.333,"effect":null},"forest_budget":{"p":0.049,"effect":0.06},"forest_balance":{"p":0.0001,"p_lt":true,"effect":0.46}},"elliptic_temporal":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.65},"booster_balance":{"p":0.47,"effect":null},"forest_budget":{"p":0.997,"effect":null},"forest_balance":{"p":0.0001,"p_lt":true,"effect":0.44}},"elliptic2_random":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.43},"booster_balance":{"p":0.287,"effect":null},"forest_budget":{"p":0.993,"effect":null},"forest_balance":{"p":0.0001,"p_lt":true,"effect":0.83}}}},"mechanism_comparison":{"where":"Section 5.5","matched_pairs":540,"booster_higher_pct":94.8,"median_lift_advantage":2.99,"bootstrap_ci95":[2.72,4.06],"bootstrap_resamples":5000,"wilcoxon_p":2.9e-84,"advantage_eps10_natural":{"bccc_random":2.6,"farrugia_random":3.5,"elliptic_random":8.3,"elliptic_temporal":10.5}},"split_effect":{"where":"Section 5.7 and Table 8","bccc_random":{"booster":11.41,"control":11.6},"bccc_temporal":{"booster":1.82,"control":2.41},"bccc_temporal_train_fraud_pct":0.684,"bccc_temporal_test_fraud_pct":27.227,"temporal_cuts":[{"train_share_pct":50,"train_fraud_full":0.004,"test_fraud_full":17.29,"train_fraud_restricted":0.115,"test_fraud_restricted":22.904},{"train_share_pct":60,"train_fraud_full":0.024,"test_fraud_full":21.581,"train_fraud_restricted":1.057,"test_fraud_restricted":27.189},{"train_share_pct":70,"train_fraud_full":0.684,"test_fraud_full":27.227,"train_fraud_restricted":1.723,"test_fraud_restricted":34.344},{"train_share_pct":80,"train_fraud_full":1.348,"test_fraud_full":37.841,"train_fraud_restricted":4.003,"test_fraud_restricted":41.534},{"train_share_pct":90,"train_fraud_full":5.879,"test_fraud_full":33.555,"train_fraud_restricted":10.115,"test_fraud_restricted":24.06}],"peak_decile_fraud_pct":59.01},"explanation_overlap":{"where":"Table 15. Features shared with the non-private top fifteen; elliptic2_random excluded (ten features)","rows":{"bccc_random":{"chance":1.62,"booster_split":6,"booster_perm":2,"forest_split":2.67,"forest_perm":1},"bccc_temporal":{"chance":1.62,"booster_split":5.33,"booster_perm":3.33,"forest_split":2.33,"forest_perm":1.33},"farrugia_random":{"chance":5.92,"booster_split":9,"booster_perm":9.33,"forest_split":5,"forest_perm":6},"elliptic_random":{"chance":1.36,"booster_split":2,"booster_perm":3,"forest_split":2.33,"forest_perm":2.33},"elliptic_temporal":{"chance":1.36,"booster_split":4,"booster_perm":2,"forest_split":2.33,"forest_perm":2}},"forest_rank_corr_range":[-0.119,0.054],"booster_rank_corr":{"bccc_random":0.439,"farrugia_random":0.572}},"audit":{"where":"Table 16. One-run audit (Steinke, Nasr and Jagielski, 2023), six arms pooled, three seeds","audited_runs":126,"rows":[{"mechanism":"forest","epsilon":0.5,"guess_accuracy":0.4976,"audited_epsilon":0},{"mechanism":"forest","epsilon":1,"guess_accuracy":0.4968,"audited_epsilon":0},{"mechanism":"forest","epsilon":10,"guess_accuracy":0.4964,"audited_epsilon":0},{"mechanism":"booster","epsilon":0.5,"guess_accuracy":0.4997,"audited_epsilon":0},{"mechanism":"booster","epsilon":1,"guess_accuracy":0.4958,"audited_epsilon":0.014},{"mechanism":"booster","epsilon":10,"guess_accuracy":0.493,"audited_epsilon":0},{"mechanism":"non_private_forest","epsilon":null,"guess_accuracy":0.5357,"audited_epsilon":0.244}]},"membership":{"where":"Table 17. Signed advantage = 2 x AUC - 1 within each class; blind baseline = AUC of a model separating train from test without seeing the detector","rows":{"bccc_random":{"blind":0.4967,"status":"interpretable","np_fraud":0.017,"np_legit":0.001,"private_max_abs":0.009},"farrugia_random":{"blind":0.5195,"status":"interpretable","np_fraud":0.134,"np_legit":0.106,"private_max_abs":0.026},"elliptic_random":{"blind":0.5007,"status":"interpretable","np_fraud":0.078,"np_legit":0.153,"private_max_abs":0.018},"elliptic2_random":{"blind":0.4932,"status":"interpretable","np_fraud":0.181,"np_legit":0.011,"private_max_abs":0.049},"bccc_temporal":{"blind":0.9459,"status":"invalid","np_fraud":0.992,"np_legit":0.045,"private_max_abs":0.944},"elliptic_temporal":{"blind":0.9983,"status":"invalid","np_fraud":0.701,"np_legit":0.531,"private_max_abs":0.17}}},"non_result":{"where":"Section 5.11","arm":"elliptic2_random","lift_range":[1,1.13],"control_lifts":[1.05,1.09]},"preparation":{"where":"Sections 3.2 and 3.3","label_column":"flag","label_column_corr":1,"proxy_corr_threshold":0.98,"compressed_columns":26,"compress_rule":"absolute skew above 10, or magnitude beyond float32; signed log1p","largest_value":1.23e+45,"accuracy_of_all_legit_pct":91.353},"linddun":{"where":"Tables 19 to 23","elements":[{"id":"E1","type":"External entity","text":"Public ledger, the source of transaction records"},{"id":"P1","type":"Process","text":"Feature extraction and cleaning"},{"id":"D1","type":"Data store","text":"Prepared dataset, 139 features and a label per record"},{"id":"P2","type":"Process","text":"Model training, where the privacy mechanism is applied"},{"id":"D2","type":"Data store","text":"The trained model and its parameters"},{"id":"P3","type":"Process","text":"Scoring and alert generation at a chosen threshold"},{"id":"E2","type":"External entity","text":"The supervisory authority receiving a suspicious transaction report"}],"threats":[{"id":"T1","category":"Linking","text":"Records from the same wallet are linkable across the dataset, and clustering heuristics link ledger activity to real-world actors","elements":["E1","D1"],"evidence":"Meiklejohn et al. (2013)","measured":false},{"id":"T2","category":"Identifying","text":"Aggregate wallet features single out individuals: 989,484 of 1,026,867 records carry a unique feature vector","elements":["D1"],"evidence":"Measured on the primary dataset","measured":true},{"id":"T3","category":"Non-repudiation","text":"Ledger immutability means records cannot be erased, so GDPR Article 17 cannot be met at source","elements":["E1"],"evidence":"EDPB (2026)","measured":false},{"id":"T4","category":"Detecting","text":"An adversary can tell whether a record trained the model, revealing that a wallet was investigated","elements":["D2"],"evidence":"Measured, Section 5.10","measured":true},{"id":"T5","category":"Data disclosure","text":"The model discloses training data through its parameters, including the per-feature bounds the mechanism needs","elements":["P2","D2"],"evidence":"Section 3.4","measured":false},{"id":"T6","category":"Unawareness","text":"Wallet holders do not know their transactions train a detection model","elements":["E1","P1"],"evidence":"Not testable here","measured":false},{"id":"T7","category":"Non-compliance","text":"A report to the supervisor cannot be justified if the model's stated reasons are not its actual reasons","elements":["P3","E2"],"evidence":"Measured, Section 5.8","measured":true}],"controls":[{"id":"C1","threats":["T1","T2"],"text":"Exclude identifiers, hashes and addresses before training; record every exclusion with its reason","residual":"Low","residual_note":"Aggregate features stay distinctive, so linkage is reduced, not removed","actionable":"Present","evidenced":"Present","proportionate":"Present"},{"id":"C2","threats":["T2"],"text":"Screen for label proxies by two independent signatures before reporting any figure","residual":"Low","residual_note":"Two proxies found and removed","actionable":"Present","evidenced":"Present","proportionate":"Present"},{"id":"C3","threats":["T5"],"text":"Train under differential privacy and record the budget","residual":"Medium","residual_note":"Utility loss, see C6","actionable":"Present","evidenced":"Present","proportionate":"Partial"},{"id":"C4","threats":["T5"],"text":"Declare per-feature bounds in advance rather than deriving them from data","residual":"High","residual_note":"Not implemented","actionable":"Partial","evidenced":"Absent","proportionate":"Partial"},{"id":"C5","threats":["T4"],"text":"Audit by membership inference on a class-matched, time-decoupled sample, reporting per-class signed advantage","residual":"Low","residual_note":"Low under random splits; uninterpretable under temporal splits","actionable":"Partial","evidenced":"Present","proportionate":"Present"},{"id":"C6","threats":["T5"],"text":"Rebalance training data by discarding majority rows, never by synthesis","residual":"Low","residual_note":"Restores lift from 1.32 to 6.75 at a cost of 15.7 to 30.2 per cent","actionable":"Present","evidenced":"Present","proportionate":"Present"},{"id":"C7","threats":["T7"],"text":"Record that the model's explanation is not stable under privacy, and do not cite feature importance as the basis of a report","residual":"Medium","residual_note":"Documented, not removed","actionable":"Present","evidenced":"Present","proportionate":"Present"},{"id":"C8","threats":["T7"],"text":"Select the operating point by cost ratio and record the alert-to-fraud ratio","residual":"Medium","residual_note":"Ratios of 1.6 to 14.5 measured","actionable":"Present","evidenced":"Present","proportionate":"Partial"},{"id":"C9","threats":["T3"],"text":"Record that erasure cannot be effected at source, and confine erasure to derived stores","residual":"High","residual_note":"Not solvable within the pipeline","actionable":"Present","evidenced":"Present","proportionate":"Absent"},{"id":"C10","threats":["T6"],"text":"Publish a processing notice describing the detection purpose","residual":"High","residual_note":"Not implemented","actionable":"Present","evidenced":"Absent","proportionate":"Present"}],"gdpr_article5":[{"principle":"5(1)(a) Lawfulness, fairness, transparency","how":"Not addressed; T6 untreated","residual":"High"},{"principle":"5(1)(b) Purpose limitation","how":"Feature set restricted to detection-relevant fields","residual":"Low"},{"principle":"5(1)(c) Data minimisation","how":"Identifiers, hashes and addresses excluded before training","residual":"Low"},{"principle":"5(1)(d) Accuracy","how":"Labels inherit Etherscan tagging errors","residual":"Medium"},{"principle":"5(1)(e) Storage limitation","how":"Prepared dataset kept for reproduction only; no raw ledger copy","residual":"Low"},{"principle":"5(1)(f) Integrity and confidentiality","how":"Differential privacy at training","residual":"Medium"},{"principle":"5(2) Accountability","how":"Preparation record, audit result and control register","residual":"Low"}]},"regulation":{"where":"Sections 2.7 and 4.5; Table 6","instruments":[{"id":"mica","name":"MiCA, Regulation (EU) 2023/1114","pull":"detect","role":"Creates the duty. Article 92: persons professionally arranging transactions must keep effective arrangements to prevent and detect market abuse."},{"id":"rts","name":"Commission Delegated Regulation (EU) 2025/885","pull":"justify","role":"Specifies the arrangements: suspicious transaction and order reports on set templates, applied in proportion to scale. In force from 9 September 2025. A report must be justifiable."},{"id":"gdpr","name":"GDPR, Regulation (EU) 2016/679","pull":"minimise","role":"Constrains the processing: Article 5 purpose limitation and minimisation, Article 25 protection by design, Article 35 impact assessment for large-scale monitoring, Article 17 erasure. Read for blockchains by EDPB Guidelines 02/2025 (v2.0, 7 July 2026)."},{"id":"aml","name":"AMLR (EU) 2024/1624 and Transfer of Funds Regulation (EU) 2023/1113","pull":"detect","role":"Add due-diligence and travel-rule duties that bear on the suspicious-wallet type."}],"tensions":[{"between":["mica","gdpr"],"text":"The most effective detection point, live mempool observation, is bulk monitoring: purpose limitation, minimisation and an Article 35 assessment all bite."},{"between":["rts","gdpr"],"text":"Differential privacy answers minimisation, but for the private forest it scrambles the feature ranking a report would cite (T7). Detection and privacy can be met together; justification cannot, on this evidence."},{"between":["gdpr"],"text":"Article 17 erasure cannot be met on an immutable ledger; only derived stores can be cleaned (C9)."}],"fraud_types":[{"type":"Rug pull","signature":"First-day liquidity removal; holder concentration; deployer reuse","obligation":"MiCA Arts 86 to 92; RTS 2025/885; FCA PS26/9","privacy":"Deployer and holder profiling is personal-data processing. Train under DP"},{"type":"Flash-loan exploit","signature":"Atomic borrow, manipulate, repay; oracle deviation","obligation":"MiCA Art 90; Art 92 systems duty; RTS reporting templates","privacy":"Trace analysis risks re-identification. Report aggregate, noised statistics"},{"type":"Wash trading","signature":"Self-trades and volume-matched cycles; volume anomalies","obligation":"MiCA Art 91; ESMA supervisory guidelines","privacy":"Counterparty identification is inherent. Pseudonymised reporting with controlled release"},{"type":"Bot attack and MEV","signature":"Priority-gas bidding, sandwich ordering, sniping","obligation":"Abuse avenue flagged, liability unsettled; Art 92 duty","privacy":"Mempool surveillance is bulk monitoring. GDPR Arts 5 and 35"},{"type":"Suspicious wallet","signature":"Lifetime, velocity, graph-position anomalies","obligation":"AMLR due diligence; Travel Rule; FATF R.15","privacy":"Account profiling engages the GDPR. The DP-trained classifier is the unmeasured case"}]},"inconsistencies":[{"where":"Abstract, Section 4.2, Section 7.3","text":"The class-balance to budget variance ratio is given as 31:1 to 1,219:1 on every arm. Table 12 gives 20.6:1 to 3,644,225.8:1 for the forest and 0.1:1 to 0.5:1 for the booster, where the budget governs instead."},{"where":"Abstract","text":"'Lift of up to 9.81' at parity and '17 of 30 arm-and-balance combinations' do not appear in any results table. Table 11 parity lift peaks at 11.32 (booster) and 5.65 (forest)."},{"where":"Section 3.3 against Sections 5.1 and 5.7","text":"The temporal arm is said to use a 90 per cent cut in the restricted range (test fraud 24.060 per cent), but the bccc_temporal chance level 0.27227 and the 0.684 / 27.227 per cent train/test rates match the 70 per cent cut on the full range in Table 8."},{"where":"Sections 3.3, Figure 4, Table 21, Appendix C","text":"Column counts disagree: 30 + 3 removed leaving 139 of 171 (which would be 138); Figure 4 says 4 + 28; Table 21 and Appendix C say 34 excluded, and Appendix C says 137 retained."},{"where":"Section 5.8 and Table 15","text":"The forest is said to sit at or below chance overlap on every arm, but Table 15 puts its split-frequency overlap above chance on four of five arms (for example 2.67 against 1.62). The rank correlations (-0.119 to 0.054) carry the claim better."},{"where":"Section 5.3 and Table 11","text":"Forest lift at parity on elliptic2_random is 1.07 in the text and 1.08 in the table."},{"where":"Section 2.4 and Table 3","text":"Farrugia is described as a 47 per cent illicit sample, but Table 3 gives 2,179 of 9,841 accounts, 22.142 per cent."},{"where":"Table 22 and Table 14","text":"Control C3 cites a utility loss of 16 to 92 per cent; Table 14 ranges from 1.6 to 91.5 per cent."},{"where":"Section 6.13","text":"Says conclusions are limited by the absence of formal significance testing, though Sections 5.4 and 5.5 report Kruskal-Wallis and Wilcoxon tests."},{"where":"Table 12 and Figure 9","text":"Booster ratios are rounded to one decimal in the table (0.2, 0.5, 0.1, 0.1, 0.2, 0.1) and printed as 0.22, 0.46, 0.11, 0.11, 0.25, 0.08 on the figure; 1/0.08 = 12.5 falls outside the stated 'factors between two and ten'."},{"where":"Cross-references","text":"Section 5.6 cites Table 13 for the privacy cost (Table 14); Table 18 cites Tables 10, 13, 16 and Section 5.9 for results in Tables 11, 14, 17 and Section 5.11; Tables 20 and 22 point to Tables 14 and 15 for elements and threats (Tables 19 and 20); Table 24 cites Section 5.5 for split design (Section 5.7)."},{"where":"Appendix G","text":"'Seeds are fixed at 42' while every cell is run with three seeds."}],"update_2026":[{"id":"mica","title":"MiCA's transitional period is over","date":"1 July 2026","fact":"ESMA's public statement of 23 June 2026 (ESMA75-113276571-1710) says the MiCA transitional period ends on 1 July 2026. Unauthorised crypto-asset service providers must wind down their EU business and keep AML/CFT controls running while they do, including transaction monitoring and suspicious transaction reporting.","meaning":"The Article 92 detection duty that the report builds on now applies to every crypto-asset service provider active in the EU, with no grandfathered firms left.","url":"https://www.esma.europa.eu/sites/default/files/2026-06/ESMA75-113276571-1710_Public_Statement_MiCA_transitional_period_ends.pdf","accessed":"2026-12-02"},{"id":"amla","title":"AMLA holds the EU AML/CFT mandates","date":"1 January 2026","fact":"The EBA and the EU Anti-Money Laundering Authority (AMLA) completed the transfer of all AML/CFT mandates and functions to AMLA on 1 January 2026. AMLA will also directly supervise 40 of the most complex financial institutions or groups in the EU.","meaning":"The suspicious-wallet obligations in the regulation map (AMLR due diligence) now have one EU authority behind them.","url":"https://www.amla.europa.eu/eba-and-amla-complete-handover-amlcft-mandates_en","accessed":"2026-12-02"},{"id":"fatf","title":"FATF: Travel Rule laws spread, DeFi stays a gap","date":"16 July 2026","fact":"FATF's seventh targeted update finds 83 per cent of surveyed jurisdictions have passed Travel Rule legislation, up from 73 per cent in 2025. It names DeFi platforms as a possibly growing gap and says most identified on-chain illicit activity now involves stablecoins.","meaning":"The report's Ethereum data runs from 2017 to 2024 and its labels come from Etherscan tags; a stablecoin-heavy mix of illicit flows is a reason to re-check label coverage before reusing the detectors.","url":"https://www.fatf-gafi.org/en/news/targeted-updated-va-vasps-2026.html","accessed":"2026-12-02"},{"id":"bybit","title":"Bybit: about 1.5 billion USD stolen","date":"21 February 2025","fact":"The FBI attributes the theft of about 1.5 billion USD in virtual assets from the exchange Bybit, on or about 21 February 2025, to North Korea (TraderTraitor), and asks exchanges, bridges, DeFi services and blockchain analytics firms to block transactions with or derived from the laundering addresses.","meaning":"The largest loss came from compromising an exchange, not from any of the report's five fraud types, and the follow-up work is tracing laundering wallets. That is the suspicious-wallet type, where the report notes a DP-trained classifier is the unmeasured case.","url":"https://www.ic3.gov/PSA/2025/PSA250226","accessed":"2026-12-02"},{"id":"nist","title":"NIST SP 800-226 is final","date":"March 2025","fact":"NIST published SP 800-226, Guidelines for Evaluating Differential Privacy Guarantees, in March 2025. It sets out a differential privacy pyramid of factors and a set of privacy hazards: common pitfalls when the mathematics is put into practice.","meaning":"The report leans on it to argue that a declared epsilon is not evidence. Its one-run audit (Table 16) and its unmet control C4, feature bounds taken from the data, are the parts a reviewer would check against this guidance.","url":"https://csrc.nist.gov/pubs/sp/800/226/final","accessed":"2026-12-02"}]}</script>
+</div>
+</main>
+<footer><div class="wrap">© 2026 Ashutosh Pal Singh. Written content © Ashutosh Pal Singh; code MIT. Fonts: Gelasio and Carlito, SIL Open Font License.</div></footer>
+
+<script type="application/json" id="results">{"source":{"author":"Ashutosh Pal Singh","year":2026,"title":"Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures","type":"Research report","note":"Every value below is transcribed by hand from the report's tables and text. Table and section numbers refer to the report. Nothing was re-run."},"grid":{"epsilons":[0.5,1,3,5,10],"balances":["natural","50%","20%","10%","5%","2%"],"seeds":3,"arms":6,"private_mechanisms":2,"non_private_controls":2,"stated_per_arm":216,"stated_matched_pairs":540,"stated_total":1296,"lift_floor":1.3,"where":"Sections 3.4 and 5.1; Appendix D"},"mechanisms":{"booster":{"label":"DP gradient booster","basis":"Grislain and Gonzalvez (2021), reimplemented in NumPy; splits chosen from the data by the exponential mechanism, so budget is spent on structure"},"forest":{"label":"DP random forest","basis":"Fletcher and Islam (2017) via diffprivlib; random split points, budget spent only on leaf labels"}},"datasets":[{"id":"bccc","name":"BCCC-DeFiFraudTrans-2025","chain":"Ethereum","labels":"Etherscan tags","rows":1026867,"fraud":88793,"legit":938074,"fraud_rate_pct":8.647,"wallets":9374,"years":"2017 to 2024","documented_features":79,"released_columns":171,"usable_features":139,"role":"Primary"},{"id":"farrugia","name":"Farrugia accounts","chain":"Ethereum","labels":"Etherscamdb and Etherscan phishing list","rows":9841,"fraud":2179,"fraud_rate_pct":22.142,"usable_features":37,"role":"Control: independent labels, high fraud rate"},{"id":"elliptic","name":"Elliptic","chain":"Bitcoin","labels":"Professional analysts","rows_total":203769,"rows_unlabelled":157205,"rows":46564,"fraud":4545,"fraud_rate_pct":9.761,"usable_features":165,"time_steps":49,"role":"Control: cross-chain, independent labels, real time index"},{"id":"elliptic2","name":"Elliptic2 (subgraphs)","chain":"Bitcoin","labels":"Elliptic","fraud_rate_pct":2.329,"usable_features":10,"role":"Control: structural subgraph features only"}],"arms":[{"id":"bccc_random","dataset":"bccc","split":"Stratified random","chance":0.08615},{"id":"bccc_temporal","dataset":"bccc","split":"Temporally ordered","chance":0.27227},{"id":"farrugia_random","dataset":"farrugia","split":"Stratified random","chance":0.2235},{"id":"elliptic_random","dataset":"elliptic","split":"Stratified random","chance":0.09735},{"id":"elliptic_temporal","dataset":"elliptic","split":"Temporally ordered","chance":0.06292},{"id":"elliptic2_random","dataset":"elliptic2","split":"Stratified random","chance":0.02329}],"lift_eps10":{"where":"Table 11. Lift = PR-AUC / chance, at epsilon 10","rows":{"bccc_random":{"booster_natural":11.41,"booster_parity":11.32,"forest_natural":4.32,"forest_parity":4.34},"bccc_temporal":{"booster_natural":1.82,"booster_parity":1.65,"forest_natural":1.34,"forest_parity":1.27},"farrugia_random":{"booster_natural":4.14,"booster_parity":4.02,"forest_natural":1.17,"forest_parity":1.96},"elliptic_random":{"booster_natural":8.31,"booster_parity":7.77,"forest_natural":1,"forest_parity":5.65},"elliptic_temporal":{"booster_natural":10.51,"booster_parity":10.42,"forest_natural":1,"forest_parity":4.42},"elliptic2_random":{"booster_natural":1.11,"booster_parity":1.08,"forest_natural":1,"forest_parity":1.08}}},"budget_change_natural":{"where":"Section 5.2. Change in lift from epsilon 0.5 to 10 at the natural balance, where the text states it","booster":{"elliptic_random":1.78,"farrugia_random":1.3,"elliptic_temporal":1.15},"forest":{"bccc_random":0.001,"bccc_temporal":0.001,"farrugia_random":0.018,"elliptic_random":0.001,"elliptic_temporal":0.001,"elliptic2_random":0.001}},"privacy_cost_pct_eps10":{"where":"Table 14. Percentage of non-private performance lost at epsilon 10 (no row for elliptic2_random)","rows":{"bccc_random":{"booster_natural":1.6,"booster_parity":2.5,"forest_natural":62.8,"forest_parity":62.6},"bccc_temporal":{"booster_natural":24.5,"booster_parity":34.2,"forest_natural":62,"forest_parity":59.1},"farrugia_random":{"booster_natural":6.9,"booster_parity":9.4,"forest_natural":73.6,"forest_parity":55.7},"elliptic_random":{"booster_natural":17.8,"booster_parity":22.8,"forest_natural":90,"forest_parity":43.5},"elliptic_temporal":{"booster_natural":14,"booster_parity":16.1,"forest_natural":91.5,"forest_parity":62.7}}},"variance_ratio":{"where":"Table 12 (ratio of variance in lift due to class balance over variance due to budget; above 1 means balance governs). booster_fig9 holds the two-decimal labels printed on Figure 9","rows":{"bccc_random":{"forest":31749.6,"booster":0.2,"booster_fig9":0.22,"forest_seed_sd":0.9805,"booster_seed_sd":0.0384},"bccc_temporal":{"forest":20.6,"booster":0.5,"booster_fig9":0.46,"forest_seed_sd":0.2609,"booster_seed_sd":0.1077},"farrugia_random":{"forest":2207.9,"booster":0.1,"booster_fig9":0.11,"forest_seed_sd":0.2599,"booster_seed_sd":0.1831},"elliptic_random":{"forest":3644225.8,"booster":0.1,"booster_fig9":0.11,"forest_seed_sd":0.1536,"booster_seed_sd":0.3359},"elliptic_temporal":{"forest":5230.4,"booster":0.2,"booster_fig9":0.25,"forest_seed_sd":0.3452,"booster_seed_sd":0.3705},"elliptic2_random":{"forest":2404.4,"booster":0.1,"booster_fig9":0.08,"forest_seed_sd":0.0024,"booster_seed_sd":0.0213}}},"kruskal_wallis":{"where":"Table 13. p is an upper bound when p_lt is true; effect is epsilon-squared, null where the report records none","rows":{"bccc_random":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.82},"booster_balance":{"p":0.035,"effect":0.08},"forest_budget":{"p":0.984,"effect":null},"forest_balance":{"p":0.464,"effect":null}},"bccc_temporal":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.32},"booster_balance":{"p":0.011,"effect":0.12},"forest_budget":{"p":0.74,"effect":null},"forest_balance":{"p":0.038,"effect":0.08}},"farrugia_random":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.86},"booster_balance":{"p":0.274,"effect":null},"forest_budget":{"p":0.759,"effect":null},"forest_balance":{"p":0.0001,"p_lt":true,"effect":0.39}},"elliptic_random":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.84},"booster_balance":{"p":0.333,"effect":null},"forest_budget":{"p":0.049,"effect":0.06},"forest_balance":{"p":0.0001,"p_lt":true,"effect":0.46}},"elliptic_temporal":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.65},"booster_balance":{"p":0.47,"effect":null},"forest_budget":{"p":0.997,"effect":null},"forest_balance":{"p":0.0001,"p_lt":true,"effect":0.44}},"elliptic2_random":{"booster_budget":{"p":0.0001,"p_lt":true,"effect":0.43},"booster_balance":{"p":0.287,"effect":null},"forest_budget":{"p":0.993,"effect":null},"forest_balance":{"p":0.0001,"p_lt":true,"effect":0.83}}}},"mechanism_comparison":{"where":"Section 5.5","matched_pairs":540,"booster_higher_pct":94.8,"median_lift_advantage":2.99,"bootstrap_ci95":[2.72,4.06],"bootstrap_resamples":5000,"wilcoxon_p":2.9e-84,"advantage_eps10_natural":{"bccc_random":2.6,"farrugia_random":3.5,"elliptic_random":8.3,"elliptic_temporal":10.5}},"split_effect":{"where":"Section 5.7 and Table 8","bccc_random":{"booster":11.41,"control":11.6},"bccc_temporal":{"booster":1.82,"control":2.41},"bccc_temporal_train_fraud_pct":0.684,"bccc_temporal_test_fraud_pct":27.227,"temporal_cuts":[{"train_share_pct":50,"train_fraud_full":0.004,"test_fraud_full":17.29,"train_fraud_restricted":0.115,"test_fraud_restricted":22.904},{"train_share_pct":60,"train_fraud_full":0.024,"test_fraud_full":21.581,"train_fraud_restricted":1.057,"test_fraud_restricted":27.189},{"train_share_pct":70,"train_fraud_full":0.684,"test_fraud_full":27.227,"train_fraud_restricted":1.723,"test_fraud_restricted":34.344},{"train_share_pct":80,"train_fraud_full":1.348,"test_fraud_full":37.841,"train_fraud_restricted":4.003,"test_fraud_restricted":41.534},{"train_share_pct":90,"train_fraud_full":5.879,"test_fraud_full":33.555,"train_fraud_restricted":10.115,"test_fraud_restricted":24.06}],"peak_decile_fraud_pct":59.01},"explanation_overlap":{"where":"Table 15. Features shared with the non-private top fifteen; elliptic2_random excluded (ten features)","rows":{"bccc_random":{"chance":1.62,"booster_split":6,"booster_perm":2,"forest_split":2.67,"forest_perm":1},"bccc_temporal":{"chance":1.62,"booster_split":5.33,"booster_perm":3.33,"forest_split":2.33,"forest_perm":1.33},"farrugia_random":{"chance":5.92,"booster_split":9,"booster_perm":9.33,"forest_split":5,"forest_perm":6},"elliptic_random":{"chance":1.36,"booster_split":2,"booster_perm":3,"forest_split":2.33,"forest_perm":2.33},"elliptic_temporal":{"chance":1.36,"booster_split":4,"booster_perm":2,"forest_split":2.33,"forest_perm":2}},"forest_rank_corr_range":[-0.119,0.054],"booster_rank_corr":{"bccc_random":0.439,"farrugia_random":0.572}},"audit":{"where":"Table 16. One-run audit (Steinke, Nasr and Jagielski, 2023), six arms pooled, three seeds","audited_runs":126,"rows":[{"mechanism":"forest","epsilon":0.5,"guess_accuracy":0.4976,"audited_epsilon":0},{"mechanism":"forest","epsilon":1,"guess_accuracy":0.4968,"audited_epsilon":0},{"mechanism":"forest","epsilon":10,"guess_accuracy":0.4964,"audited_epsilon":0},{"mechanism":"booster","epsilon":0.5,"guess_accuracy":0.4997,"audited_epsilon":0},{"mechanism":"booster","epsilon":1,"guess_accuracy":0.4958,"audited_epsilon":0.014},{"mechanism":"booster","epsilon":10,"guess_accuracy":0.493,"audited_epsilon":0},{"mechanism":"non_private_forest","epsilon":null,"guess_accuracy":0.5357,"audited_epsilon":0.244}]},"membership":{"where":"Table 17. Signed advantage = 2 x AUC - 1 within each class; blind baseline = AUC of a model separating train from test without seeing the detector","rows":{"bccc_random":{"blind":0.4967,"status":"interpretable","np_fraud":0.017,"np_legit":0.001,"private_max_abs":0.009},"farrugia_random":{"blind":0.5195,"status":"interpretable","np_fraud":0.134,"np_legit":0.106,"private_max_abs":0.026},"elliptic_random":{"blind":0.5007,"status":"interpretable","np_fraud":0.078,"np_legit":0.153,"private_max_abs":0.018},"elliptic2_random":{"blind":0.4932,"status":"interpretable","np_fraud":0.181,"np_legit":0.011,"private_max_abs":0.049},"bccc_temporal":{"blind":0.9459,"status":"invalid","np_fraud":0.992,"np_legit":0.045,"private_max_abs":0.944},"elliptic_temporal":{"blind":0.9983,"status":"invalid","np_fraud":0.701,"np_legit":0.531,"private_max_abs":0.17}}},"non_result":{"where":"Section 5.11","arm":"elliptic2_random","lift_range":[1,1.13],"control_lifts":[1.05,1.09]},"preparation":{"where":"Sections 3.2 and 3.3","label_column":"flag","label_column_corr":1,"proxy_corr_threshold":0.98,"compressed_columns":26,"compress_rule":"absolute skew above 10, or magnitude beyond float32; signed log1p","largest_value":1.23e+45,"accuracy_of_all_legit_pct":91.353},"linddun":{"where":"Tables 19 to 23","elements":[{"id":"E1","type":"External entity","text":"Public ledger, the source of transaction records"},{"id":"P1","type":"Process","text":"Feature extraction and cleaning"},{"id":"D1","type":"Data store","text":"Prepared dataset, 139 features and a label per record"},{"id":"P2","type":"Process","text":"Model training, where the privacy mechanism is applied"},{"id":"D2","type":"Data store","text":"The trained model and its parameters"},{"id":"P3","type":"Process","text":"Scoring and alert generation at a chosen threshold"},{"id":"E2","type":"External entity","text":"The supervisory authority receiving a suspicious transaction report"}],"threats":[{"id":"T1","category":"Linking","text":"Records from the same wallet are linkable across the dataset, and clustering heuristics link ledger activity to real-world actors","elements":["E1","D1"],"evidence":"Meiklejohn et al. (2013)","measured":false},{"id":"T2","category":"Identifying","text":"Aggregate wallet features single out individuals: 989,484 of 1,026,867 records carry a unique feature vector","elements":["D1"],"evidence":"Measured on the primary dataset","measured":true},{"id":"T3","category":"Non-repudiation","text":"Ledger immutability means records cannot be erased, so GDPR Article 17 cannot be met at source","elements":["E1"],"evidence":"EDPB (2026)","measured":false},{"id":"T4","category":"Detecting","text":"An adversary can tell whether a record trained the model, revealing that a wallet was investigated","elements":["D2"],"evidence":"Measured, Section 5.10","measured":true},{"id":"T5","category":"Data disclosure","text":"The model discloses training data through its parameters, including the per-feature bounds the mechanism needs","elements":["P2","D2"],"evidence":"Section 3.4","measured":false},{"id":"T6","category":"Unawareness","text":"Wallet holders do not know their transactions train a detection model","elements":["E1","P1"],"evidence":"Not testable here","measured":false},{"id":"T7","category":"Non-compliance","text":"A report to the regulator cannot be justified if the model's stated reasons are not its actual reasons","elements":["P3","E2"],"evidence":"Measured, Section 5.8","measured":true}],"controls":[{"id":"C1","threats":["T1","T2"],"text":"Exclude identifiers, hashes and addresses before training; record every exclusion with its reason","residual":"Low","residual_note":"Aggregate features stay distinctive, so linkage is reduced, not removed","actionable":"Present","evidenced":"Present","proportionate":"Present"},{"id":"C2","threats":["T2"],"text":"Screen for label proxies by two independent signatures before reporting any figure","residual":"Low","residual_note":"Two proxies found and removed","actionable":"Present","evidenced":"Present","proportionate":"Present"},{"id":"C3","threats":["T5"],"text":"Train under differential privacy and record the budget","residual":"Medium","residual_note":"Utility loss, see C6","actionable":"Present","evidenced":"Present","proportionate":"Partial"},{"id":"C4","threats":["T5"],"text":"Declare per-feature bounds in advance rather than deriving them from data","residual":"High","residual_note":"Not implemented","actionable":"Partial","evidenced":"Absent","proportionate":"Partial"},{"id":"C5","threats":["T4"],"text":"Audit by membership inference on a class-matched, time-decoupled sample, reporting per-class signed advantage","residual":"Low","residual_note":"Low under random splits; uninterpretable under temporal splits","actionable":"Partial","evidenced":"Present","proportionate":"Present"},{"id":"C6","threats":["T5"],"text":"Rebalance training data by discarding majority rows, never by synthesis","residual":"Low","residual_note":"Restores lift from 1.32 to 6.75 at a cost of 15.7 to 30.2 per cent","actionable":"Present","evidenced":"Present","proportionate":"Present"},{"id":"C7","threats":["T7"],"text":"Record that the model's explanation is not stable under privacy, and do not cite feature importance as the basis of a report","residual":"Medium","residual_note":"Documented, not removed","actionable":"Present","evidenced":"Present","proportionate":"Present"},{"id":"C8","threats":["T7"],"text":"Select the operating point by cost ratio and record the alert-to-fraud ratio","residual":"Medium","residual_note":"Ratios of 1.6 to 14.5 measured","actionable":"Present","evidenced":"Present","proportionate":"Partial"},{"id":"C9","threats":["T3"],"text":"Record that erasure cannot be effected at source, and confine erasure to derived stores","residual":"High","residual_note":"Not solvable within the pipeline","actionable":"Present","evidenced":"Present","proportionate":"Absent"},{"id":"C10","threats":["T6"],"text":"Publish a processing notice describing the detection purpose","residual":"High","residual_note":"Not implemented","actionable":"Present","evidenced":"Absent","proportionate":"Present"}],"gdpr_article5":[{"principle":"5(1)(a) Lawfulness, fairness, transparency","how":"Not addressed; T6 untreated","residual":"High"},{"principle":"5(1)(b) Purpose limitation","how":"Feature set restricted to detection-relevant fields","residual":"Low"},{"principle":"5(1)(c) Data minimisation","how":"Identifiers, hashes and addresses excluded before training","residual":"Low"},{"principle":"5(1)(d) Accuracy","how":"Labels inherit Etherscan tagging errors","residual":"Medium"},{"principle":"5(1)(e) Storage limitation","how":"Prepared dataset kept for reproduction only; no raw ledger copy","residual":"Low"},{"principle":"5(1)(f) Integrity and confidentiality","how":"Differential privacy at training","residual":"Medium"},{"principle":"5(2) Accountability","how":"Preparation record, audit result and control register","residual":"Low"}]},"regulation":{"where":"Sections 2.7 and 4.5; Table 6","instruments":[{"id":"mica","name":"MiCA, Regulation (EU) 2023/1114","pull":"detect","role":"Creates the duty. Article 92: persons professionally arranging transactions must keep effective arrangements to prevent and detect market abuse."},{"id":"rts","name":"Commission Delegated Regulation (EU) 2025/885","pull":"justify","role":"Specifies the arrangements: suspicious transaction and order reports on set templates, applied in proportion to scale. In force from 9 September 2025. A report must be justifiable."},{"id":"gdpr","name":"GDPR, Regulation (EU) 2016/679","pull":"minimise","role":"Constrains the processing: Article 5 purpose limitation and minimisation, Article 25 protection by design, Article 35 impact assessment for large-scale monitoring, Article 17 erasure. Read for blockchains by EDPB Guidelines 02/2025 (v2.0, 7 July 2026)."},{"id":"aml","name":"AMLR (EU) 2024/1624 and Transfer of Funds Regulation (EU) 2023/1113","pull":"detect","role":"Add due-diligence and travel-rule duties that bear on the suspicious-wallet type."}],"tensions":[{"between":["mica","gdpr"],"text":"The most effective detection point, live mempool observation, is bulk monitoring: purpose limitation, minimisation and an Article 35 assessment all bite."},{"between":["rts","gdpr"],"text":"Differential privacy answers minimisation, but for the private forest it scrambles the feature ranking a report would cite (T7). Detection and privacy can be met together; justification cannot, on this evidence."},{"between":["gdpr"],"text":"Article 17 erasure cannot be met on an immutable ledger; only derived stores can be cleaned (C9)."}],"fraud_types":[{"type":"Rug pull","signature":"First-day liquidity removal; holder concentration; deployer reuse","obligation":"MiCA Arts 86 to 92; RTS 2025/885; FCA PS26/9","privacy":"Deployer and holder profiling is personal-data processing. Train under DP"},{"type":"Flash-loan exploit","signature":"Atomic borrow, manipulate, repay; oracle deviation","obligation":"MiCA Art 90; Art 92 systems duty; RTS reporting templates","privacy":"Trace analysis risks re-identification. Report aggregate, noised statistics"},{"type":"Wash trading","signature":"Self-trades and volume-matched cycles; volume anomalies","obligation":"MiCA Art 91; ESMA supervisory guidelines","privacy":"Counterparty identification is inherent. Pseudonymised reporting with controlled release"},{"type":"Bot attack and MEV","signature":"Priority-gas bidding, sandwich ordering, sniping","obligation":"Abuse avenue flagged, liability unsettled; Art 92 duty","privacy":"Mempool surveillance is bulk monitoring. GDPR Arts 5 and 35"},{"type":"Suspicious wallet","signature":"Lifetime, velocity, graph-position anomalies","obligation":"AMLR due diligence; Travel Rule; FATF R.15","privacy":"Account profiling engages the GDPR. The DP-trained classifier is the unmeasured case"}]},"figure_reads":{"where":"Figures 7 and 8. Values the report plots but does not tabulate, read from the figure images, not from any table","method":"Each marker centre was located by its colour in the 2,047-pixel-wide figure image and converted to lift with a straight-line fit to the panel's tick marks. Precision (pm) is one pixel in lift units for that panel. Checked against Table 11: every epsilon 10 point, at the natural balance and at parity, agrees with the table within one pixel.","fig7_budget_natural":{"epsilons":[0.5,1,3,5,10],"rows":{"bccc_random":{"pm":0.027,"booster":[10.826,11.113,11.321,11.347,11.399],"forest":[4.311,4.311,4.311,4.311,4.311]},"bccc_temporal":{"pm":0.003,"booster":[1.493,1.718,1.784,1.656,1.822],"forest":[1.337,1.337,1.337,1.337,1.337]},"farrugia_random":{"pm":0.009,"booster":[2.847,3.525,3.996,4.03,4.14],"forest":[1.148,1.157,1.165,1.169,1.169]},"elliptic_random":{"pm":0.02,"booster":[6.524,6.981,7.657,7.752,8.295],"forest":[1,1,1,1,1]},"elliptic_temporal":{"pm":0.026,"booster":[9.401,10.01,10.442,10.543,10.518],"forest":[0.994,0.994,0.994,0.994,0.994]},"elliptic2_random":{"pm":0.001,"booster":[1.041,1.079,1.094,1.079,1.105],"forest":[1,1,1,1,1]}}},"fig8_balance_eps10":{"balances":["natural","2%","5%","10%","20%","50%"],"rows":{"bccc_random":{"pm":0.027,"booster":[11.402,11.402,11.402,11.402,11.376,11.31],"forest":[4.312,4.312,4.312,4.129,4.129,4.338]},"bccc_temporal":{"pm":0.005,"booster":[1.818,1.707,1.867,1.707,1.719,1.654],"forest":[1.336,1.431,1.247,1.121,1.058,1.266]},"farrugia_random":{"pm":0.009,"booster":[4.139,4.139,4.139,4.139,4.139,4.023],"forest":[1.172,1.172,1.172,1.172,1.172,1.961]},"elliptic_random":{"pm":0.023,"booster":[8.287,8.287,8.287,8.241,8.126,7.759],"forest":[1,1,1,1,1,5.644]},"elliptic_temporal":{"pm":0.029,"booster":[10.504,10.504,10.504,10.504,10.504,10.433],"forest":[1.005,1.005,1.005,1.005,1.713,4.417]},"elliptic2_random":{"pm":0.001,"booster":[1.106,1.106,1.101,1.12,1.098,1.084],"forest":[1,1,1,1,1,1.076]}}}},"deployment_check":{"where":"Sections 4.3 to 4.5, 5.8, 5.9 and 6.9; Table 10. The report names this procedure PENGUIN: Privacy Evaluation with Noise, Guarantees, Utility and INterpretability","rule":"Calibrate the class balance, and find which parameter binds for the chosen learner, before setting the privacy budget","scenario":"A custodial exchange within MiCA Article 92 trains a detector under differential privacy and must justify each report under Delegated Regulation (EU) 2025/885","questions":[{"component":"A. Integrity screen","question":"Is the training data free of defects that would inflate its apparent performance?","evidence":"Two label proxies and a wallet-based sampling artefact were found in the primary dataset and handled before any result was reported","outcome":"Pass"},{"component":"B. Imbalance calibration","question":"Is the class balance calibrated so that detection beats chance by a usable margin?","evidence":"Resampled to parity at epsilon 10, the forest recovers from lift 1.00 to 5.65 on elliptic_random and to 4.42 on elliptic_temporal (Table 11)","outcome":"Pass"},{"component":"D. Assurance: audited guarantee","question":"Does the guarantee survive an attack, rather than resting on a declared parameter?","evidence":"No private model audits above epsilon 0.014 across 126 runs. The attack is weak (the unprotected forest audits at 0.244), so this finds no leakage rather than proving none","outcome":"Pass"},{"component":"D. Assurance: explanation stability","question":"Do the reasons the model gives survive privatisation?","evidence":"The private forest's feature ranking has rank correlation -0.119 to 0.054 with the non-private model; the booster keeps only part of it","outcome":"Fail"}]},"inconsistencies":[{"where":"Abstract, Section 4.2, Section 7.3","text":"The class-balance to budget variance ratio is given as 31:1 to 1,219:1 on every arm. Table 12 gives 20.6:1 to 3,644,225.8:1 for the forest and 0.1:1 to 0.5:1 for the booster, where the budget governs instead."},{"where":"Abstract","text":"'Lift of up to 9.81' at parity and '17 of 30 arm-and-balance combinations' do not appear in any results table. Table 11 parity lift peaks at 11.32 (booster) and 5.65 (forest)."},{"where":"Section 3.3 against Sections 5.1 and 5.7","text":"The temporal arm is said to use a 90 per cent cut in the restricted range (test fraud 24.060 per cent), but the bccc_temporal chance level 0.27227 and the 0.684 / 27.227 per cent train/test rates match the 70 per cent cut on the full range in Table 8."},{"where":"Sections 3.3, Figure 4, Table 21, Appendix C","text":"Column counts disagree: 30 + 3 removed leaving 139 of 171 (which would be 138); Figure 4 says 4 + 28; Table 21 and Appendix C say 34 excluded, and Appendix C says 137 retained."},{"where":"Section 5.8 and Table 15","text":"The forest is said to sit at or below chance overlap on every arm, but Table 15 puts its split-frequency overlap above chance on four of five arms (for example 2.67 against 1.62). The rank correlations (-0.119 to 0.054) carry the claim better."},{"where":"Section 5.3 and Table 11","text":"Forest lift at parity on elliptic2_random is 1.07 in the text and 1.08 in the table."},{"where":"Section 2.4 and Table 3","text":"Farrugia is described as a 47 per cent illicit sample, but Table 3 gives 2,179 of 9,841 accounts, 22.142 per cent."},{"where":"Table 22 and Table 14","text":"Control C3 cites a utility loss of 16 to 92 per cent; Table 14 ranges from 1.6 to 91.5 per cent."},{"where":"Section 6.13","text":"Says conclusions are limited by the absence of formal significance testing, though Sections 5.4 and 5.5 report Kruskal-Wallis and Wilcoxon tests."},{"where":"Table 12 and Figure 9","text":"Booster ratios are rounded to one decimal in the table (0.2, 0.5, 0.1, 0.1, 0.2, 0.1) and printed as 0.22, 0.46, 0.11, 0.11, 0.25, 0.08 on the figure; 1/0.08 = 12.5 falls outside the stated 'factors between two and ten'."},{"where":"Cross-references","text":"Section 5.6 cites Table 13 for the privacy cost (Table 14); Table 18 cites Tables 10, 13, 16 and Section 5.9 for results in Tables 11, 14, 17 and Section 5.11; Tables 20 and 22 point to Tables 14 and 15 for elements and threats (Tables 19 and 20); Table 24 cites Section 5.5 for split design (Section 5.7)."},{"where":"Appendix G","text":"'Seeds are fixed at 42' while every cell is run with three seeds."}],"update_2026":[{"id":"mica","title":"MiCA's transitional period is over","date":"1 July 2026","fact":"ESMA's public statement of 23 June 2026 (ESMA75-113276571-1710) says the MiCA transitional period ends on 1 July 2026. Unauthorised crypto-asset service providers must wind down their EU business and keep AML/CFT controls running while they do, including transaction monitoring and suspicious transaction reporting.","meaning":"The Article 92 detection duty that the report builds on now applies to every crypto-asset service provider active in the EU, with no grandfathered firms left.","url":"https://www.esma.europa.eu/sites/default/files/2026-06/ESMA75-113276571-1710_Public_Statement_MiCA_transitional_period_ends.pdf","accessed":"2026-12-02"},{"id":"amla","title":"AMLA holds the EU AML/CFT mandates","date":"1 January 2026","fact":"The EBA and the EU Anti-Money Laundering Authority (AMLA) completed the transfer of all AML/CFT mandates and functions to AMLA on 1 January 2026. AMLA will also directly supervise 40 of the most complex financial institutions or groups in the EU.","meaning":"The suspicious-wallet obligations in the regulation map (AMLR due diligence) now have one EU authority behind them.","url":"https://www.amla.europa.eu/eba-and-amla-complete-handover-amlcft-mandates_en","accessed":"2026-12-02"},{"id":"fatf","title":"FATF: Travel Rule laws spread, DeFi stays a gap","date":"16 July 2026","fact":"FATF's seventh targeted update finds 83 per cent of surveyed jurisdictions have passed Travel Rule legislation, up from 73 per cent in 2025. It names DeFi platforms as a possibly growing gap and says most identified on-chain illicit activity now involves stablecoins.","meaning":"The report's Ethereum data runs from 2017 to 2024 and its labels come from Etherscan tags; a stablecoin-heavy mix of illicit flows is a reason to re-check label coverage before reusing the detectors.","url":"https://www.fatf-gafi.org/en/news/targeted-updated-va-vasps-2026.html","accessed":"2026-12-02"},{"id":"bybit","title":"Bybit: about 1.5 billion USD stolen","date":"21 February 2025","fact":"The FBI attributes the theft of about 1.5 billion USD in virtual assets from the exchange Bybit, on or about 21 February 2025, to North Korea (TraderTraitor), and asks exchanges, bridges, DeFi services and blockchain analytics firms to block transactions with or derived from the laundering addresses.","meaning":"The largest loss came from compromising an exchange, not from any of the report's five fraud types, and the follow-up work is tracing laundering wallets. That is the suspicious-wallet type, where the report notes a DP-trained classifier is the unmeasured case.","url":"https://www.ic3.gov/PSA/2025/PSA250226","accessed":"2026-12-02"},{"id":"nist","title":"NIST SP 800-226 is final","date":"March 2025","fact":"NIST published SP 800-226, Guidelines for Evaluating Differential Privacy Guarantees, in March 2025. It sets out a differential privacy pyramid of factors and a set of privacy hazards: common pitfalls when the mathematics is put into practice.","meaning":"The report leans on it to argue that a declared epsilon is not evidence. Its one-run audit (Table 16) and its unmet control C4, feature bounds taken from the data, are the parts a reviewer would check against this guidance.","url":"https://csrc.nist.gov/pubs/sp/800/226/final","accessed":"2026-12-02"}]}</script>
 <script>
 (function(){
 'use strict';
 var R=JSON.parse(document.getElementById('results').textContent);
-var NS='http://www.w3.org/2000/svg';
-var $=function(id){return document.getElementById(id)};
+var NS='http://www.w3.org/2000/svg',$=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var fmt=function(n,d){return n===null||n===undefined?'n/a':Number(n).toLocaleString('en-GB',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})};
-var DS={};R.datasets.forEach(function(d){DS[d.id]=d});
-var ARM={};R.arms.forEach(function(a){ARM[a.id]=a});
+var DS={},ARM={};R.datasets.forEach(function(d){DS[d.id]=d});R.arms.forEach(function(a){ARM[a.id]=a});
 var MECH={booster:'DP gradient booster',forest:'DP random forest'};
-var COL={booster:'#1E56D6',forest:'#8E2B57'};
-var SHORT={bccc:'BCCC DeFi',farrugia:'Farrugia',elliptic:'Elliptic',elliptic2:'Elliptic2'};
-function armLabel(a){var d=DS[ARM[a].dataset];return SHORT[d.id]+' ('+d.chain+') · '+ARM[a].split.toLowerCase().replace('stratified ','').replace('temporally ordered','temporal')+' split'}
-function fit(svg,h){var W=Math.round(Math.max(300,Math.min(560,svg.parentNode.clientWidth||560)));svg.setAttribute('viewBox','0 0 '+W+' '+h);return W}
+var NAME={bccc_random:'BCCC random',bccc_temporal:'BCCC temporal',farrugia_random:'Farrugia random',elliptic_random:'Elliptic random',elliptic_temporal:'Elliptic temporal',elliptic2_random:'Elliptic2 random'};
+var F7=R.figure_reads.fig7_budget_natural,F8=R.figure_reads.fig8_balance_eps10,EPS=F7.epsilons,BAL=F8.balances;
+var BLAB={natural:'Natural','2%':'2%','5%':'5%','10%':'10%','20%':'20%','50%':'Parity'};
 
-/* stats */
-var M=R.mechanism_comparison,costs=R.privacy_cost_pct_eps10.rows;
-var fN=Object.keys(costs).map(function(k){return costs[k].forest_natural});
-var bN=Object.keys(costs).map(function(k){return costs[k].booster_natural});
-$('stats').innerHTML=[
- [fmt(R.grid.stated_total),'configurations: 6 dataset arms, 2 mechanisms, 5 budgets, 6 balances, 3 seeds, non-private controls'],
- [M.booster_higher_pct+'%','of '+M.matched_pairs+' matched cells won by the booster (Wilcoxon p = 2.9 × 10⁻⁸⁴)'],
- [fmt(Math.min.apply(0,bN),1)+'–'+fmt(Math.max.apply(0,bN),1)+'%','of non-private performance lost by the booster at ε 10, natural balance, against '+fmt(Math.min.apply(0,fN),1)+'–'+fmt(Math.max.apply(0,fN),1)+'% for the forest'],
- ['0.014','highest audited ε for any private model; the unprotected forest audits at only 0.244']
-].map(function(s){return '<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join('');
+/* theme */
+var tb=$('theme');
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);tb.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');try{localStorage.setItem('theme',t)}catch(e){}}
+tb.setAttribute('aria-label',document.documentElement.getAttribute('data-theme')==='dark'?'Switch to light theme':'Switch to dark theme');
+tb.addEventListener('click',function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')});
 
-/* controls */
+/* svg helpers */
+function el(tag,a,p,txt){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;if(p)p.appendChild(e);return e}
+function frame(id,H,max){var s=$(id);Array.prototype.slice.call(s.childNodes).forEach(function(n){if(n.nodeName!=='title'&&n.nodeName!=='desc')s.removeChild(n)});var W=Math.round(Math.min(max||900,Math.max(260,s.parentNode.clientWidth||600)));s.setAttribute('viewBox','0 0 '+W+' '+H);return{s:s,W:W,H:H}}
+function lin(d0,d1,r0,r1){return function(v){return r0+(v-d0)/(d1-d0)*(r1-r0)}}
+function lg(d0,d1,r0,r1){var a=Math.log(d0),b=Math.log(d1);return function(v){return r0+(Math.log(v)-a)/(b-a)*(r1-r0)}}
+function nice(lo,hi,n){var st=[0.05,0.1,0.2,0.5,1,2,5,10,20,50],s=50;for(var i=0;i<st.length;i++)if((hi-lo)/st[i]<=(n||6)){s=st[i];break}var a=Math.floor(lo/s+1e-9)*s,b=Math.ceil(hi/s-1e-9)*s,t=[];for(var v=a;v<=b+s/1e3;v+=s)t.push(+v.toFixed(4));return{lo:a,hi:b,t:t,dec:s<0.1?2:s<1?1:0}}
+function mark(p,shape,x,y,r,cls){if(shape==='sq')return el('rect',{x:x-r,y:y-r,width:2*r,height:2*r,'class':cls},p);if(shape==='di')return el('path',{d:'M'+x+' '+(y-r-1)+'L'+(x+r+1)+' '+y+'L'+x+' '+(y+r+1)+'L'+(x-r-1)+' '+y+'Z','class':cls},p);return el('circle',{cx:x,cy:y,r:r,'class':cls},p)}
+function defsGrad(s){var d=el('defs',{},s),g=el('linearGradient',{id:'bgrad',x1:0,y1:0,x2:1,y2:0},d);el('stop',{offset:0,'class':'s1'},g);el('stop',{offset:.55,'class':'s2'},g);el('stop',{offset:1,'class':'s3'},g)}
+function yl(c,x,y,txt){el('text',{x:x,y:y,'text-anchor':'middle',transform:'rotate(-90 '+x+' '+y+')'},c,txt)}
+function spread(items,gap){items.sort(function(a,b){return a.y-b.y});for(var i=1;i<items.length;i++)if(items[i].y-items[i-1].y<gap)items[i].y=items[i-1].y+gap;return items}
+
+/* flow diagram */
+var FLOW=[
+ {t:'Four public datasets',l:['BCCC-DeFi: 1,026,867 Ethereum tx','Farrugia: 9,841 Ethereum accounts','Elliptic: 46,564 labelled Bitcoin tx','Elliptic2: Bitcoin subgraphs'],k:'2 chains, 3 labelling regimes'},
+ {t:'Leakage control',l:['flag was the label: r = 1.0000','Proxy screen: two signatures, |r| ≥ 0.98','26 heavy-tailed columns: signed log1p','Missing values imputed from train only'],k:'139 usable features on BCCC'},
+ {t:'Random and temporal splits',l:['Stratified random: 4 arms','Ordered by block or time step: 2 arms','BCCC temporal: 0.684% fraud in train,','27.227% in test'],k:'6 arms, each at its own chance level'},
+ {t:'The grid, per arm',l:['2 mechanisms × 5 ε × 6 balances × 3 seeds','= 180 private runs','+ 2 controls × 6 balances × 3 seeds = 36','216 per arm × 6 arms'],k:'1,296 configurations · 540 pairs'},
+ {t:'Utility as lift',l:['lift = PR-AUC ÷ chance PR-AUC','1 is chance; ≤ 1.30 means nothing learned','Balance changed by dropping rows only','Test set kept at the natural rate'],k:'Comparable across all six arms'},
+ {t:'Privacy audit',l:['One-run canary audit, 126 runs','Membership inference, signed per class','Blind baseline: can train and test','be told apart without the model?'],k:'Audited, not only declared'}];
+var flowWide=null;
+function drawFlow(){
+  var s=$('flow'),cw=s.parentNode.clientWidth||900,wide=cw>=760;if(wide===flowWide)return;flowWide=wide;
+  Array.prototype.slice.call(s.childNodes).forEach(function(n){if(n.nodeName!=='title'&&n.nodeName!=='desc')s.removeChild(n)});
+  var w=wide?330:300,h=176,gx=wide?45:0,gy=wide?64:40,P=[];
+  FLOW.forEach(function(n,i){P.push(wide?{x:(i%3)*(w+gx),y:Math.floor(i/3)*(h+gy)}:{x:0,y:i*(h+gy)})});
+  var W=wide?3*w+2*gx:w,H=wide?2*h+gy:6*h+5*gy;s.setAttribute('viewBox','-4 -4 '+(W+8)+' '+(H+8));
+  var d=el('defs',{},s),g=el('linearGradient',{id:'fgrad',gradientUnits:'userSpaceOnUse',x1:0,y1:0,x2:W,y2:H},d);
+  el('stop',{offset:0,'class':'s1'},g);el('stop',{offset:.55,'class':'s2'},g);el('stop',{offset:1,'class':'s3'},g);
+  var mk=el('marker',{id:'fhead',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},d);el('path',{d:'M0 0L10 5L0 10z','class':'head'},mk);
+  var wires=[];
+  for(var i=0;i<5;i++){var a=P[i],b=P[i+1],pts;
+    if(!wide)pts=[[a.x+w/2,a.y+h],[a.x+w/2,a.y+h+gy/3],[a.x+w/2,a.y+h+2*gy/3],[b.x+w/2,b.y-2]];
+    else if(i===2)pts=[[a.x+w/2,a.y+h],[a.x+w/2,a.y+h+gy/2],[b.x+w/2,a.y+h+gy/2],[b.x+w/2,b.y-2]];
+    else pts=[[a.x+w,a.y+h/2],[a.x+w+gx/3,a.y+h/2],[a.x+w+2*gx/3,a.y+h/2],[b.x-2,b.y+h/2]];
+    wires.push(pts);
+    el('path',{d:'M'+pts.map(function(p){return p[0]+' '+p[1]}).join('L'),'class':'wire','marker-end':'url(#fhead)'},s)}
+  FLOW.forEach(function(n,i){var p=P[i],G=el('g',{transform:'translate('+p.x+' '+p.y+')'},s);
+    el('rect',{width:w,height:h,rx:12,'class':'nd'},G);
+    var r=el('rect',{x:-1.5,y:-1.5,width:w+3,height:h+3,rx:13,'class':'ring'},G);r.style.animationDelay=(i*1.2)+'s';
+    el('circle',{cx:26,cy:26,r:14,'class':'badge'},G);el('text',{x:26,y:31,'text-anchor':'middle','class':'bn'},G,i+1);
+    el('text',{x:50,y:32,'class':'tt'},G,n.t);
+    n.l.forEach(function(t,j){el('text',{x:18,y:64+j*19,'class':'ln'},G,t)});
+    el('line',{x1:18,x2:w-18,y1:h-36,y2:h-36,'class':'div'},G);
+    el('text',{x:18,y:h-14,'class':'key'},G,n.k)});
+  wires.forEach(function(pts,i){var c=el('circle',{cx:0,cy:0,r:5.5,'class':'pk'},s),st=c.style;
+    ['a','b','c','d'].forEach(function(k,j){st.setProperty('--'+k+'x',pts[j][0]+'px');st.setProperty('--'+k+'y',pts[j][1]+'px')});
+    st.animationDelay=(i*1.2+0.55)+'s'});
+}
+var ft=$('flowtoggle');ft.addEventListener('click',function(){var p=$('flowfig').classList.toggle('paused');ft.setAttribute('aria-pressed',String(p));ft.textContent=p?'Play animation':'Pause animation'});
+
+/* problem */
+var G=R.regulation,INST={};G.instruments.forEach(function(i){INST[i.id]=i});
+var PULL={mica:['Detect more','M4 12h14M13 6l6 6-6 6'],rts:['Justify each report','M5 5h14v10H9l-4 4z'],gdpr:['Process less','M4 12h16M8 8l-4 4 4 4']};
+$('pulls').innerHTML=['mica','rts','gdpr'].map(function(id){var i=INST[id];return '<div><p class="dir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+PULL[id][1]+'"/></svg>'+PULL[id][0]+'</p><p class="nm">'+esc(i.name)+'</p><p>'+esc(i.role)+'</p></div>'}).join('');
+var SH={mica:'MiCA',rts:'Delegated Regulation 2025/885',gdpr:'GDPR',aml:'AMLR'};
+$('tens').innerHTML=G.tensions.map(function(t){return '<li><b>'+(t.between.length>1?t.between.map(function(b){return SH[b]}).join(' against '):'GDPR against the ledger')+'.</b> '+esc(t.text)+'</li>'}).join('');
+
+/* explorer */
 var armSel=$('arm');
-R.arms.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=armLabel(a.id);armSel.appendChild(o)});
-$('epsSeg').innerHTML=R.grid.epsilons.map(function(e){return '<label><input type="radio" name="eps" value="'+e+'"'+(e===10?' checked':'')+'><span>'+e+'</span></label>'}).join('');
+R.arms.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=NAME[a.id]+' ('+DS[a.dataset].chain+')';armSel.appendChild(o)});
+$('epsSeg').innerHTML=EPS.map(function(e){return '<label><input type="radio" name="eps" value="'+e+'"'+(e===10?' checked':'')+'><span>'+e+'</span></label>'}).join('');
+$('balSeg').innerHTML=BAL.map(function(b){return '<label><input type="radio" name="bal" value="'+b+'"'+(b==='natural'?' checked':'')+'><span>'+BLAB[b]+'</span></label>'}).join('');
 function state(){var f=$('ctl');return{arm:armSel.value,mech:f.mech.value,eps:+f.eps.value,bal:f.bal.value}}
-
-function el(tag,attrs,parent,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e}
-function clear(svg){Array.prototype.slice.call(svg.childNodes).forEach(function(n){if(n.nodeName!=='title'&&n.nodeName!=='desc')svg.removeChild(n)})}
-
-/* chart 1: lift against budget, only tabulated or stated points */
-function chart1(s){
-  var svg=$('c1');clear(svg);
-  var H=300,W=fit(svg,H),L=48,Rr=20,T=18,B=42,w=W-L-Rr,h=H-T-B;
-  var lr=R.lift_eps10.rows[s.arm],key=s.mech+'_'+s.bal,p10=lr[key];
-  var ymax=Math.max(lr.booster_natural,lr.booster_parity,lr.forest_natural,lr.forest_parity,1.3);ymax=ymax<=2?Math.ceil(ymax*5)/5+0.2:Math.ceil(ymax+0.5);
-  var lx=function(e){return L+(Math.log(e)-Math.log(0.5))/(Math.log(10)-Math.log(0.5))*w};
-  var y=function(v){return T+h-(v/ymax)*h};
-  var step=ymax<=2.5?0.5:ymax<=6?1:2;
-  el('rect',{x:lx(s.eps)-14,y:T,width:28,height:h,fill:'#E4EBFB'},svg);el('text',{x:Math.min(Math.max(lx(s.eps),L+14),W-Rr-14),y:T+12,'text-anchor':'middle',fill:'#1E56D6','font-weight':700},svg,'ε '+s.eps);
-  for(var t=0;t<=ymax+1e-9;t+=step){el('line',{x1:L,x2:W-Rr,y1:y(t),y2:y(t),stroke:'#E3E8F4'},svg);el('text',{x:L-8,y:y(t)+4,'text-anchor':'end'},svg,fmt(t,step<1?1:0))}
-  R.grid.epsilons.forEach(function(e){el('line',{x1:lx(e),x2:lx(e),y1:T+h,y2:T+h+5,stroke:'#4E5B86'},svg);el('text',{x:lx(e),y:T+h+19,'text-anchor':'middle'},svg,e)});
-  el('text',{x:L+w/2,y:H-4,'text-anchor':'middle'},svg,W<420?'Privacy budget ε (log scale)':'Privacy budget ε (log scale; smaller is more private)');
-  el('text',{x:12,y:T+h/2,'text-anchor':'middle',transform:'rotate(-90 12 '+(T+h/2)+')'},svg,'Lift over chance');
-  el('line',{x1:L,x2:W-Rr,y1:y(1.3),y2:y(1.3),stroke:'#4E5B86','stroke-dasharray':'5 4'},svg);
-  el('text',{x:W-Rr,y:y(1.3)-5,'text-anchor':'end'},svg,'1.30 floor');
-  
-  var other=s.mech==='booster'?'forest':'booster',po=lr[other+'_'+s.bal];
-  el('circle',{cx:lx(10),cy:y(po),r:5,fill:'#fff',stroke:COL[other],'stroke-width':2},svg);
-  el('text',{x:lx(10)-10,y:y(po)+4,'text-anchor':'end',fill:COL[other]},svg,(other==='booster'?'Booster ':'Forest ')+fmt(po,2));
-  var c=COL[s.mech],delta=s.bal==='natural'?(R.budget_change_natural[s.mech]||{})[s.arm]:undefined,cap;
-  if(delta!==undefined&&s.mech==='booster'){
-    var p05=p10-delta;
-    el('line',{x1:lx(0.5),y1:y(p05),x2:lx(10),y2:y(p10),stroke:c,'stroke-width':2.5,'stroke-dasharray':'6 4'},svg);
-    el('circle',{cx:lx(0.5),cy:y(p05),r:6,fill:'#fff',stroke:c,'stroke-width':2.5},svg);
-    el('text',{x:lx(0.5)+10,y:y(p05)+16},svg,'≈'+fmt(p05,2)+' (derived)');
-    cap='Section 5.2 states the booster gains '+delta+' in lift from ε 0.5 to 10 here, so the ε 0.5 point is the ε 10 value minus that change. The dashed line joins two points; it does not show the path between them.';
-  }else if(delta!==undefined){
-    el('line',{x1:lx(0.5),y1:y(p10),x2:lx(10),y2:y(p10),stroke:c,'stroke-width':3},svg);
-    cap='Section 5.2: the forest moves by only '+delta+' in lift across the twentyfold change from ε 0.5 to 10 on this dataset, so its line is flat.';
-  }else{
-    cap=s.bal==='parity'?'At parity the report tabulates ε 10 only.':'The report gives this curve only as a plot (Figure 7), so only the ε 10 point is shown. The Kruskal-Wallis test on the right says whether the budget moves it.';
-  }
-  el('circle',{cx:lx(10),cy:y(p10),r:7,fill:c},svg);
-  el('text',{x:lx(10)-12,y:y(p10)-10,'text-anchor':'end',fill:'#0F1B4D','font-weight':700},svg,fmt(p10,2));
-  $('c1cap').textContent=cap;
-  $('c1d').textContent=MECH[s.mech]+' on '+armLabel(s.arm)+', '+s.bal+' balance: lift '+fmt(p10,2)+' at ε 10. '+cap;
-}
-
-/* chart 2: dumbbell across arms */
-function chart2(s){
-  var svg=$('c2');clear(svg);
-  var H=290,W=fit(svg,H),L=W<420?118:150,Rr=20,T=10,B=34,w=W-L-Rr,rows=R.arms.length,rh=(H-T-B)/rows,xmax=12;
-  var x=function(v){return L+v/xmax*w};
-  for(var t=0;t<=xmax;t+=W<420?4:2){el('line',{x1:x(t),x2:x(t),y1:T,y2:H-B,stroke:'#E3E8F4'},svg);el('text',{x:x(t),y:H-B+16,'text-anchor':'middle'},svg,t)}
-  el('text',{x:L+w/2,y:H-3,'text-anchor':'middle'},svg,'Lift over chance at ε 10');
-  el('line',{x1:x(1.3),x2:x(1.3),y1:T,y2:H-B,stroke:'#4E5B86','stroke-dasharray':'5 4'},svg);
-  R.arms.forEach(function(a,i){
-    var y0=T+i*rh;
-    if(a.id===s.arm)el('rect',{x:0,y:y0,width:W,height:rh,fill:'#E4EBFB'},svg);
-    el('text',{x:L-10,y:y0+rh/2+4,'text-anchor':'end',fill:'#0F1B4D','font-weight':a.id===s.arm?700:400},svg,a.id);
-    ['booster','forest'].forEach(function(m,j){
-      var r=R.lift_eps10.rows[a.id],yy=y0+rh*(j?0.68:0.32),n=r[m+'_natural'],p=r[m+'_parity'];
-      el('line',{x1:x(n),x2:x(p),y1:yy,y2:yy,stroke:COL[m],'stroke-width':2},svg);
-      var big=m===s.mech&&a.id===s.arm;
-      el('circle',{cx:x(n),cy:yy,r:big&&s.bal==='natural'?6.5:4.5,fill:COL[m]},svg);
-      el('circle',{cx:x(p),cy:yy,r:big&&s.bal==='parity'?6.5:4.5,fill:'#fff',stroke:COL[m],'stroke-width':2},svg);
-    });
+function cell(arm,m,e,b){var t=R.lift_eps10.rows[arm];
+  if(e===10&&b==='natural')return{v:t[m+'_natural'],src:'Table 11'};
+  if(e===10&&b==='50%')return{v:t[m+'_parity'],src:'Table 11'};
+  if(b==='natural'){var r=F7.rows[arm];return{v:r[m][EPS.indexOf(e)],pm:r.pm,src:'Figure 7'}}
+  if(e===10){var q=F8.rows[arm];return{v:q[m][BAL.indexOf(b)],pm:q.pm,src:'Figure 8'}}
+  return null}
+function cv(c){return c.pm?'≈ '+fmt(c.v,c.pm<0.005?3:2):fmt(c.v,2)}
+function slice(id,s,xs,get,selIdx,xlab){
+  var c=frame(id,250,700),W=c.W,H=c.H,L=50,Rr=16,T=14,B=44,w=W-L-Rr,h=H-T-B;
+  var pts={booster:xs.map(function(x,i){return get('booster',i)}),forest:xs.map(function(x,i){return get('forest',i)})};
+  var all=pts.booster.concat(pts.forest).map(function(p){return p.v}).concat([1,1.3]);
+  var n=nice(Math.min.apply(0,all),Math.max.apply(0,all),5),y=lin(n.lo,n.hi,T+h,T);
+  var X=function(i){return xs[i].x(L,w)};
+  if(selIdx>=0)el('rect',{x:X(selIdx)-16,y:T,width:32,height:h,'class':'zone'},c.s);
+  n.t.forEach(function(t){el('line',{x1:L,x2:W-Rr,y1:y(t),y2:y(t),'class':'gl'},c.s);el('text',{x:L-8,y:y(t)+4,'text-anchor':'end','class':'tk'},c.s,fmt(t,n.dec))});
+  xs.forEach(function(x,i){el('line',{x1:X(i),x2:X(i),y1:T+h,y2:T+h+5,'class':'ax'},c.s);el('text',{x:X(i),y:T+h+18,'text-anchor':'middle','class':i===selIdx?'strong':'tk'},c.s,x.label)});
+  el('line',{x1:L,x2:W-Rr,y1:T+h,y2:T+h,'class':'ax'},c.s);
+  el('text',{x:L+w/2,y:H-4,'text-anchor':'middle'},c.s,xlab);yl(c.s,13,T+h/2,'Lift over chance');
+  el('line',{x1:L,x2:W-Rr,y1:y(1.3),y2:y(1.3),'class':'floor'},c.s);
+  (s.mech==='booster'?['forest','booster']:['booster','forest']).forEach(function(m){
+    var on=m===s.mech,cls=m==='booster'?'b':'f',shape=m==='booster'?'ci':'sq';
+    el('path',{d:'M'+pts[m].map(function(p,i){return X(i)+' '+y(p.v)}).join('L'),'class':cls+' ln','stroke-width':on?3:1.75,opacity:on?1:.75},c.s);
+    pts[m].forEach(function(p,i){mark(c.s,shape,X(i),y(p.v),on?5:3.8,cls+(p.src==='Table 11'?'':' o')).setAttribute('stroke-width',2)});
   });
-  var r=R.lift_eps10.rows[s.arm];
-  $('c2d').textContent='At ε 10 on '+s.arm+': booster '+r.booster_natural+' natural and '+r.booster_parity+' at parity; forest '+r.forest_natural+' natural and '+r.forest_parity+' at parity.';
-}
-
+  if(selIdx>=0){var p=pts[s.mech][selIdx];el('circle',{cx:X(selIdx),cy:y(p.v),r:10,fill:'none',stroke:'currentColor','stroke-width':2,style:'color:var(--ink)'},c.s);
+    var tx=X(selIdx),anchor=tx>W-90?'end':tx<L+60?'start':'middle';el('text',{x:anchor==='end'?tx-14:anchor==='start'?tx+14:tx,y:Math.max(T+12,y(p.v)-16),'text-anchor':anchor,'class':'lab'},c.s,cv(p))}
+  return pts}
+function render(){
+  var s=state(),epsX=EPS.map(function(e){return{label:String(e),x:function(L,w){return L+12+(Math.log(e)-Math.log(0.5))/(Math.log(10)-Math.log(0.5))*(w-24)}}});
+  var balX=BAL.map(function(b,i){return{label:BLAB[b],x:function(L,w){return L+18+i*(w-36)/5}}});
+  var p1=slice('a1',s,epsX,function(m,i){return cell(s.arm,m,EPS[i],'natural')},s.bal==='natural'?EPS.indexOf(s.eps):-1,'Privacy budget ε (log scale; smaller is more private)');
+  var p2=slice('a2',s,balX,function(m,i){return cell(s.arm,m,10,BAL[i])},s.eps===10?BAL.indexOf(s.bal):-1,'Fraud share of the training partition');
+  var pm7=F7.rows[s.arm].pm,pm8=F8.rows[s.arm].pm,ch=R.budget_change_natural[s.mech][s.arm];
+  $('a1c').textContent='Filled markers at ε 10: Table 11. Hollow markers: read from Figure 7, precise to ±'+pm7+' lift on this arm.'+(ch!==undefined?' Section 5.2 states the '+(s.mech==='booster'?'booster':'forest')+' moves by '+ch+' from ε 0.5 to 10 here; the figure reads '+fmt(p1[s.mech][4].v-p1[s.mech][0].v,3)+'.':'');
+  $('a2c').textContent='Filled markers at natural and parity: Table 11. Hollow markers: read from Figure 8, precise to ±'+pm8+' lift on this arm.';
+  $('a1d').textContent=MECH.booster+': '+p1.booster.map(function(p,i){return 'ε '+EPS[i]+' '+cv(p)}).join(', ')+'. '+MECH.forest+': '+p1.forest.map(function(p,i){return 'ε '+EPS[i]+' '+cv(p)}).join(', ')+'.';
+  $('a2d').textContent=MECH.booster+': '+p2.booster.map(function(p,i){return BLAB[BAL[i]]+' '+cv(p)}).join(', ')+'. '+MECH.forest+': '+p2.forest.map(function(p,i){return BLAB[BAL[i]]+' '+cv(p)}).join(', ')+'.';
+  readout(s)}
 function pv(t){return t.p_lt?'p < 0.0001':'p = '+t.p}
-function sigPill(t){return t.p<0.05?'<span class="pill acc">moves it</span>':'<span class="pill mid">no significant effect</span>'}
-
-function costsPanel(s){
-  var lr=R.lift_eps10.rows[s.arm],k=s.mech+'_'+s.bal,p10=lr[k],out=[];
-  var delta=s.bal==='natural'?(R.budget_change_natural[s.mech]||{})[s.arm]:undefined;
-  var lift,liftNote;
-  if(s.eps===10){lift='Lift '+fmt(p10,2);liftNote='Table 11.'}
-  else if(s.eps===0.5&&delta!==undefined){lift='Lift ≈ '+fmt(s.mech==='booster'?p10-delta:p10,2);liftNote='Derived from Section 5.2: ε 10 value '+(s.mech==='booster'?'minus':'within')+' the stated change of '+delta+'.'}
-  else {lift='Not tabulated';liftNote='The report plots lift at ε '+s.eps+' (Figures 7 and 8) but gives no table value.'}
-  var floor=p10<=1.3;
-  out.push('<div class="cost"><h3>Detection at this setting</h3><div class="v">'+lift+'</div><p>'+liftNote+' At ε 10 this cell is '+(floor?'<b class="bad">at or below the 1.30 floor: nothing learned</b>':'<b class="good">above the 1.30 floor</b>')+'. Chance PR-AUC here is '+ARM[s.arm].chance+'.</p></div>');
-  var c=(R.privacy_cost_pct_eps10.rows[s.arm]||{})[k];
-  out.push('<div class="cost"><h3>What privacy costs (ε 10)</h3><div class="v">'+(c===undefined?'Not reported':c+'% of non-private performance lost')+'</div><p>'+(c===undefined?'Table 14 has no row for '+s.arm+'.':'Table 14, '+MECH[s.mech]+', '+s.bal+' balance.')+'</p></div>');
-  var au=R.audit.rows.filter(function(a){return a.mechanism===s.mech&&a.epsilon===s.eps})[0];
-  out.push('<div class="cost"><h3>What an attacker learned at ε '+s.eps+'</h3><div class="v">'+(au?'Guess accuracy '+au.guess_accuracy.toFixed(4)+' · audited ε '+au.audited_epsilon.toFixed(3):'Not audited')+'</div><p>'+(au?'Table 16, six datasets pooled. 0.5 means the attacker learned nothing. A weak attack: the unprotected forest also audits low, at 0.244.':'The one-run audit was run at ε 0.5, 1 and 10 only.')+'</p></div>');
-  var kw=R.kruskal_wallis.rows[s.arm],tb=kw[s.mech+'_budget'],tl=kw[s.mech+'_balance'],vr=R.variance_ratio.rows[s.arm][s.mech];
-  out.push('<div class="cost"><h3>Which dial matters here</h3><p>Budget: '+sigPill(tb)+' '+pv(tb)+(tb.effect?', ε² '+tb.effect:'')+'<br>Balance: '+sigPill(tl)+' '+pv(tl)+(tl.effect?', ε² '+tl.effect:'')+'<br>Variance ratio, balance to budget: <b>'+fmt(vr,1)+' : 1</b> ('+(vr>1?'balance governs':'budget governs')+'). Tables 12 and 13.</p></div>');
+function readout(s){
+  var c=cell(s.arm,s.mech,s.eps,s.bal),k=s.bal==='50%'?'parity':'natural',out=[],a=ARM[s.arm];
+  var head='<div class="now"><p class="k">'+MECH[s.mech]+' · '+NAME[s.arm]+' · ε '+s.eps+' · '+BLAB[s.bal].toLowerCase()+' balance</p>';
+  if(c){var floor=c.v<=1.3;head+='<p class="v">Lift '+cv(c)+'</p><p><span class="src">'+(c.pm?'Read from '+c.src+', ±'+c.pm:c.src)+'</span> '+(floor?'<span class="tag t-bad">At or below the 1.30 floor: nothing learned</span>':'<span class="tag t-good">Above the 1.30 floor</span>')+'</p><p style="margin-top:8px">Chance PR-AUC on this arm is '+a.chance+'.</p></div>'}
+  else head+='<p class="v">Not reported</p><p>The report covers the budget at the natural balance and the balance at ε 10 only. Set ε to 10 or the balance to natural.</p></div>';
+  var cr=R.privacy_cost_pct_eps10.rows[s.arm];
+  out.push(['What privacy costs at ε 10',cr?'Loses <b>'+cr[s.mech+'_natural']+'%</b> of non-private performance at the natural balance and '+cr[s.mech+'_parity']+'% at parity. Table 14.':'Table 14 has no row for this arm, where nothing was learned.']);
+  var au=R.audit.rows.filter(function(x){return x.mechanism===s.mech&&x.epsilon===s.eps})[0];
+  out.push(['What an attacker learned at ε '+s.eps,au?'Guess accuracy <b>'+au.guess_accuracy.toFixed(4)+'</b>, audited ε '+au.audited_epsilon.toFixed(3)+' (six arms pooled). The unprotected forest audits at 0.244, so the attack is weak. Table 16.':'The one-run audit was run at ε 0.5, 1 and 10 only.']);
+  var kw=R.kruskal_wallis.rows[s.arm],tb_=kw[s.mech+'_budget'],tl=kw[s.mech+'_balance'],vr=R.variance_ratio.rows[s.arm][s.mech];
+  function sig(t){return t.p<0.05?'<span class="tag t-good">moves lift</span>':'<span class="tag t-mid">no significant effect</span>'}
+  out.push(['Which dial matters here','Budget: '+sig(tb_)+' '+pv(tb_)+(tb_.effect?', ε² '+tb_.effect:'')+'<br>Balance: '+sig(tl)+' '+pv(tl)+(tl.effect?', ε² '+tl.effect:'')+'<br>Balance-to-budget variance ratio <b>'+fmt(vr,1)+' : 1</b>, so '+(vr>1?'balance':'the budget')+' governs. Tables 12 and 13.']);
   var eo=R.explanation_overlap.rows[s.arm];
-  out.push('<div class="cost"><h3>Do its reasons survive?</h3><p>'+(eo?'Top-15 features shared with the non-private model: <b>'+fmt(eo[s.mech+'_split'],2)+'</b> by split frequency and <b>'+fmt(eo[s.mech+'_perm'],2)+'</b> by permutation, against '+eo.chance+' by chance (Table 15).':'Not measured: this dataset has only ten features.')+'</p></div>');
+  out.push(['Do its reasons survive privacy?',eo?'Shares <b>'+fmt(eo[s.mech+'_split'],2)+'</b> of the non-private top 15 features by split frequency and '+fmt(eo[s.mech+'_perm'],2)+' by permutation, against '+eo.chance+' by chance. Table 15.':'Not measured: this arm has only ten features.']);
   var mb=R.membership.rows[s.arm];
-  out.push('<div class="cost"><h3>Can membership be audited?</h3><p>'+(mb.status==='invalid'?'<span class="pill bad">No</span> The blind baseline separates train from test at '+mb.blind+' without seeing the model, so the split, not memorisation, drives any signal.':'<span class="pill good">Yes</span> Blind baseline '+mb.blind+' (chance). Largest private advantage '+mb.private_max_abs+' against +'+mb.np_fraud+' (fraud) for the unprotected forest.')+' Table 17.</p></div>');
-  $('costs').innerHTML=out.join('');
+  out.push(['Can membership be audited here?',mb.status==='invalid'?'<span class="tag t-bad">No</span> The blind baseline separates train from test at '+mb.blind+' without the model, so drift, not memorisation, drives any signal. Table 17.':'<span class="tag t-good">Yes</span> Blind baseline '+mb.blind+', at chance. Largest private advantage '+mb.private_max_abs+' against +'+mb.np_fraud+' (fraud) for the unprotected forest. Table 17.']);
+  $('read').innerHTML=head+'<dl>'+out.map(function(o){return '<div><dt>'+o[0]+'</dt><dd>'+o[1]+'</dd></div>'}).join('')+'</dl>'}
+$('ctl').addEventListener('change',render);
+
+/* dial chart, Table 12 */
+var kwRows=Object.keys(R.kruskal_wallis.rows).map(function(k){return R.kruskal_wallis.rows[k]});
+var nsig=function(k){return kwRows.filter(function(x){return x[k].p<0.05}).length};
+$('kw1').textContent=nsig('booster_budget')+' of 6 arms and for the forest on '+nsig('forest_budget')+'; balance is significant for the forest on '+nsig('forest_balance')+' and for the booster on '+nsig('booster_balance')+' (Table 13)';
+function dial(){
+  var c=frame('c-dial',300,1100),W=c.W,narrow=W<560,L=narrow?104:136,Rr=narrow?14:24,T=30,B=44,rows=R.arms.map(function(a){return a.id}),rh=(c.H-T-B)/rows.length,x=lg(0.05,2e7,L,W-Rr),VR=R.variance_ratio.rows;
+  el('rect',{x:x(1),y:T,width:W-Rr-x(1),height:c.H-T-B,'class':'zone'},c.s);
+  el('text',{x:x(1)-8,y:T-10,'text-anchor':'end','class':'strong'},c.s,'← budget governs');el('text',{x:x(1)+8,y:T-10,'class':'strong'},c.s,'balance governs →');
+  var tk=narrow?[0.1,1,10,1e3,1e5,1e7]:[0.1,1,10,100,1e3,1e4,1e5,1e6,1e7],tl={0.1:'0.1',1:'1',10:'10',100:'100',1000:'1k',10000:'10k',100000:'100k',1000000:'1M',10000000:'10M'};
+  tk.forEach(function(t){el('line',{x1:x(t),x2:x(t),y1:T,y2:c.H-B,'class':t===1?'ax':'gl'},c.s);el('text',{x:x(t),y:c.H-B+17,'text-anchor':'middle','class':'tk'},c.s,tl[t])});
+  el('text',{x:L+(W-Rr-L)/2,y:c.H-4,'text-anchor':'middle'},c.s,'Variance ratio, balance to budget (log scale)');
+  el('text',{x:4,y:T+6,'class':'tk'},c.s,'Arm');
+  rows.forEach(function(a,i){var yy=T+rh*(i+.5),v=VR[a];
+    el('line',{x1:L,x2:W-Rr,y1:T+rh*(i+1),y2:T+rh*(i+1),'class':'gl'},c.s);
+    el('text',{x:L-10,y:yy+4,'text-anchor':'end','class':'lab'},c.s,NAME[a]);
+    mark(c.s,'ci',x(v.booster),yy,6,'b');el('text',{x:x(v.booster)+10,y:yy+4,'class':'b'},c.s,fmt(v.booster,1));
+    var fx=x(v.forest),lab=fmt(v.forest,1),right=fx+12+lab.length*6.5<W-Rr;
+    mark(c.s,'sq',fx,yy,5.5,'f');el('text',{x:right?fx+11:fx-11,y:yy+4,'text-anchor':right?'start':'end','class':'f'},c.s,lab)});
+  $('dd').textContent=rows.map(function(a){return NAME[a]+': forest '+fmt(VR[a].forest,1)+' to 1, booster '+VR[a].booster+' to 1'}).join('; ')+'.';
 }
-function render(){var s=state();chart1(s);chart2(s);costsPanel(s)}
-$('ctl').addEventListener('change',render);render();
-var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(render,150)});
+
+/* booster vs forest */
+var M=R.mechanism_comparison,won=Math.round(M.booster_higher_pct/100*M.matched_pairs);
+$('vs-take').textContent='Holding arm, budget, balance and seed fixed, the booster scores higher in '+M.booster_higher_pct+'% of '+M.matched_pairs+' cells, with a median lift advantage of '+M.median_lift_advantage+' (bootstrap 95% CI '+M.bootstrap_ci95[0]+' to '+M.bootstrap_ci95[1]+', '+fmt(M.bootstrap_resamples)+' resamples).';
+function waffle(){
+  var c0=$('c-waffle').parentNode.clientWidth||500,cols=c0>=520?36:30,rows=M.matched_pairs/cols,gap=2;
+  var sz=Math.min(18,(c0-(cols-1)*gap)/cols),W=Math.round(cols*sz+(cols-1)*gap),H=Math.round(rows*(sz+gap)+30);
+  var c=frame('c-waffle',H,W);c.s.setAttribute('viewBox','0 0 '+W+' '+H);
+  for(var i=0;i<M.matched_pairs;i++){var cx=(i%cols)*(sz+gap),cy=Math.floor(i/cols)*(sz+gap),on=i<won;
+    el('rect',{x:cx+(on?0:1),y:cy+(on?0:1),width:sz-(on?0:2),height:sz-(on?0:2),rx:2,'class':on?'b':'f o','stroke-width':on?0:1.5},c.s)}
+  el('text',{x:0,y:H-6,'class':'strong'},c.s,won+' of '+M.matched_pairs+' cells: booster higher');
+  el('text',{x:W,y:H-6,'text-anchor':'end','class':'f'},c.s,(M.matched_pairs-won)+' not');
+  $('wd').textContent=won+' of '+M.matched_pairs+' matched cells favour the booster ('+M.booster_higher_pct+'%). Wilcoxon signed-rank p = '+M.wilcoxon_p+'.';
+}
+function dumb(){
+  var c=frame('c-dumb',300,700),W=c.W,L=W<420?104:128,Rr=46,T=10,B=44,rows=R.arms.map(function(a){return a.id}),rh=(c.H-T-B)/rows.length,x=lin(0,12,L,W-Rr),adv=M.advantage_eps10_natural,LT=R.lift_eps10.rows;
+  [0,2,4,6,8,10,12].forEach(function(t){el('line',{x1:x(t),x2:x(t),y1:T,y2:c.H-B,'class':'gl'},c.s);el('text',{x:x(t),y:c.H-B+17,'text-anchor':'middle','class':'tk'},c.s,t)});
+  el('line',{x1:x(1.3),x2:x(1.3),y1:T,y2:c.H-B,'class':'floor'},c.s);
+  el('text',{x:L+(W-Rr-L)/2,y:c.H-4,'text-anchor':'middle'},c.s,'Lift over chance at ε 10, natural balance');
+  el('text',{x:W,y:T+4,'text-anchor':'end','class':'tk'},c.s,'ratio');
+  rows.forEach(function(a,i){var yy=T+rh*(i+.6),b=LT[a].booster_natural,f=LT[a].forest_natural;
+    el('text',{x:L-10,y:yy+4,'text-anchor':'end','class':'lab'},c.s,NAME[a]);
+    el('line',{x1:x(f),x2:x(b),y1:yy,y2:yy,'class':'np',opacity:.45,'stroke-width':2},c.s);
+    mark(c.s,'sq',x(f),yy,5,'f');mark(c.s,'ci',x(b),yy,6,'b');
+    el('text',{x:x(b),y:yy-10,'text-anchor':'middle','class':'b'},c.s,fmt(b,2));
+    if(x(b)-x(f)>36)el('text',{x:x(f),y:yy-10,'text-anchor':'middle','class':'f'},c.s,fmt(f,2));
+    if(adv[a])el('text',{x:W,y:yy+4,'text-anchor':'end','class':'strong'},c.s,adv[a]+'×')});
+  $('md').textContent=rows.map(function(a){return NAME[a]+': booster '+LT[a].booster_natural+', forest '+LT[a].forest_natural+(adv[a]?', '+adv[a]+' times':'')}).join('; ')+'.';
+}
+
+/* privacy cost, Table 14 */
+function cost(){
+  var CR=R.privacy_cost_pct_eps10.rows,rows=Object.keys(CR),c=frame('c-cost',rows.length*78+46,1100),W=c.W,wide=W>=600,L=wide?170:62,Rr=wide?150:16,T=8,B=40,gh=(c.H-T-B)/rows.length,x=lin(0,100,L,W-Rr);
+  defsGrad(c.s);
+  [0,25,50,75,100].forEach(function(t){el('line',{x1:x(t),x2:x(t),y1:T,y2:c.H-B,'class':'gl'},c.s);el('text',{x:x(t),y:c.H-B+17,'text-anchor':'middle','class':'tk'},c.s,t+'%')});
+  el('text',{x:L+(W-Rr-L)/2,y:c.H-4,'text-anchor':'middle'},c.s,'Share of non-private performance lost at ε 10');
+  rows.forEach(function(a,i){var y0=T+i*gh;
+    el('text',{x:wide?L-12:0,y:y0+(wide?gh/2+4:13),'text-anchor':wide?'end':'start','class':'lab'},c.s,NAME[a]);
+    ['booster','forest'].forEach(function(m,j){var yy=y0+(wide?gh/2-17:20)+j*(wide?20:24),v=CR[a][m+'_natural'],p=CR[a][m+'_parity'],bw=x(v)-L;
+      if(!wide)el('text',{x:0,y:yy+12,'class':'tk'},c.s,m==='booster'?'Booster':'Forest');
+      el('rect',{x:L,y:yy,width:Math.max(bw,1.5),height:16,rx:2,'class':m==='booster'?'bar-b':'bar-f'},c.s);
+      mark(c.s,'di',x(p),yy+8,5,'hol').setAttribute('stroke-width',2);
+      var lab=v.toFixed(1)+'%',inside=x(Math.max(v,p))+8+lab.length*7>W-(wide?Rr-140:Rr);
+      el('text',{x:inside?L+bw-6:x(Math.max(v,p))+10,y:yy+12.5,'text-anchor':inside?'end':'start','class':inside?(m==='booster'?'in-b':'in-f'):(m==='booster'?'b':'f')},c.s,lab);
+      if(wide)el('text',{x:W-Rr+12,y:yy+12.5,'class':'tk'},c.s,(m==='booster'?'Booster':'Forest')+', parity '+p.toFixed(1)+'%')})});
+  $('cd').textContent=rows.map(function(a){var r=CR[a];return NAME[a]+': booster '+r.booster_natural+'% natural, '+r.booster_parity+'% parity; forest '+r.forest_natural+'% natural, '+r.forest_parity+'% parity'}).join('. ')+'.';
+}
+
+/* split slope, Section 5.7 */
+function slope(){
+  var c=frame('c-slope',290,560),W=c.W,L=44,T=14,B=40,y=lin(0,12,c.H-B,T),SE=R.split_effect,LT=R.lift_eps10.rows,x0=L+50,x1=W-62;
+  [0,2,4,6,8,10,12].forEach(function(t){el('line',{x1:L,x2:W-8,y1:y(t),y2:y(t),'class':'gl'},c.s);el('text',{x:L-8,y:y(t)+4,'text-anchor':'end','class':'tk'},c.s,t)});
+  yl(c.s,12,T+(c.H-B-T)/2,'Lift over chance');
+  el('text',{x:x0,y:c.H-B+18,'text-anchor':'middle','class':'strong'},c.s,'Random split');el('text',{x:x1,y:c.H-B+18,'text-anchor':'middle','class':'strong'},c.s,'Temporal split');
+  el('text',{x:(x0+x1)/2,y:c.H-4,'text-anchor':'middle'},c.s,'Split design, same data and features');
+  var S=[{a:SE.bccc_random.booster,b:SE.bccc_temporal.booster,cls:'b',sh:'ci',d:''},{a:SE.bccc_random.control,b:SE.bccc_temporal.control,cls:'np',sh:'di',d:'6 4'},{a:LT.elliptic_random.booster_natural,b:LT.elliptic_temporal.booster_natural,cls:'tl',sh:'ci',d:'1.5 4',hol:true}];
+  var la=[],lb=[];
+  S.forEach(function(s){el('line',{x1:x0,x2:x1,y1:y(s.a),y2:y(s.b),'class':s.cls+' ln','stroke-dasharray':s.d},c.s);
+    [[x0,s.a],[x1,s.b]].forEach(function(p){mark(c.s,s.sh,p[0],y(p[1]),5,s.cls+(s.hol?' o':'')).setAttribute('stroke-width',2)});
+    la.push({y:y(s.a)+4,t:fmt(s.a,2),cls:s.cls});lb.push({y:y(s.b)+4,t:fmt(s.b,2),cls:s.cls})});
+  spread(la,14).forEach(function(l){el('text',{x:x0-12,y:l.y,'text-anchor':'end','class':l.cls},c.s,l.t)});
+  spread(lb,14).forEach(function(l){el('text',{x:x1+12,y:l.y,'class':l.cls},c.s,l.t)});
+  $('sd').textContent='BCCC booster: '+SE.bccc_random.booster+' random, '+SE.bccc_temporal.booster+' temporal. BCCC non-private control: '+SE.bccc_random.control+' random, '+SE.bccc_temporal.control+' temporal. Elliptic booster: '+LT.elliptic_random.booster_natural+' random, '+LT.elliptic_temporal.booster_natural+' temporal.';
+}
+function cuts(){
+  var C=R.split_effect.temporal_cuts,c=frame('c-cuts',C.length*50+48,560),W=c.W,L=70,Rr=16,T=8,B=40,rh=(c.H-T-B)/C.length,x=lin(0,40,L,W-Rr);
+  [0,10,20,30,40].forEach(function(t){el('line',{x1:x(t),x2:x(t),y1:T,y2:c.H-B,'class':'gl'},c.s);el('text',{x:x(t),y:c.H-B+17,'text-anchor':'middle','class':'tk'},c.s,t+'%')});
+  el('text',{x:L+(W-Rr-L)/2,y:c.H-4,'text-anchor':'middle'},c.s,'Fraud rate of the partition');
+  el('text',{x:0,y:T+4,'class':'tk'},c.s,'Train share');
+  C.forEach(function(k,i){var y0=T+i*rh,yy=y0+rh*.42,hot=k.train_share_pct===70;
+    if(hot)el('rect',{x:0,y:y0+2,width:W,height:rh-4,rx:6,'class':'zone'},c.s);
+    el('text',{x:L-14,y:yy+4,'text-anchor':'end','class':hot?'lab':'tk'},c.s,k.train_share_pct+'%');
+    el('line',{x1:x(k.train_fraud_full),x2:x(k.test_fraud_full),y1:yy,y2:yy,'class':'np',opacity:.4,'stroke-width':2},c.s);
+    mark(c.s,'ci',x(k.train_fraud_full),yy,5,'np o').setAttribute('stroke-width',2);mark(c.s,'ci',x(k.test_fraud_full),yy,5.5,'f');
+    var t=el('text',{x:x(k.test_fraud_full)+(k.test_fraud_full>30?-10:10),y:yy+4,'text-anchor':k.test_fraud_full>30?'end':'start','class':'f'},c.s,k.test_fraud_full.toFixed(3)+'%');
+    if(k.test_fraud_full>30)t.setAttribute('y',yy+19);
+    el('text',{x:L,y:yy+(k.test_fraud_full>30?19:19),'class':'tk'},c.s,'train '+k.train_fraud_full.toFixed(3)+'%')});
+  $('kd').textContent=C.map(function(k){return k.train_share_pct+'% cut: train '+k.train_fraud_full+'%, test '+k.test_fraud_full+'%'}).join('; ')+'.';
+}
+
+/* audit, Tables 16 and 17 */
+function aud(){
+  var A=R.audit.rows,c=frame('c-aud',A.length*34+50,560),W=c.W,L=W<400?112:128,Rr=W<400?50:116,T=8,B=40,rh=(c.H-T-B)/A.length,x=lin(0,0.25,L,W-Rr);
+  defsGrad(c.s);
+  [0,0.05,0.1,0.15,0.2,0.25].forEach(function(t){el('line',{x1:x(t),x2:x(t),y1:T,y2:c.H-B,'class':'gl'},c.s);el('text',{x:x(t),y:c.H-B+17,'text-anchor':'middle','class':'tk'},c.s,fmt(t,2))});
+  el('text',{x:L+(W-Rr-L)/2,y:c.H-4,'text-anchor':'middle'},c.s,'Highest audited ε (lower bound)');
+  if(W>=400)el('text',{x:W,y:T+4,'text-anchor':'end','class':'tk'},c.s,'guess accuracy');
+  A.forEach(function(a,i){var yy=T+rh*(i+.5),np=a.mechanism==='non_private_forest',lab=np?'Non-private forest':(a.mechanism==='booster'?'Booster':'Forest')+', ε '+a.epsilon;
+    el('text',{x:L-10,y:yy+4,'text-anchor':'end','class':np?'lab':''},c.s,lab);
+    el('rect',{x:L,y:yy-7,width:Math.max(x(a.audited_epsilon)-L,1.5),height:14,rx:2,'class':np?'np':a.mechanism==='booster'?'bar-b':'bar-f'},c.s);
+    el('text',{x:x(a.audited_epsilon)+8,y:yy+4,'class':np?'strong':''},c.s,a.audited_epsilon.toFixed(3));
+    if(W>=400)el('text',{x:W,y:yy+4,'text-anchor':'end','class':'tk'},c.s,a.guess_accuracy.toFixed(4))});
+  $('ud').textContent=A.map(function(a){return (a.mechanism==='non_private_forest'?'Non-private forest':a.mechanism+' at epsilon '+a.epsilon)+': audited epsilon '+a.audited_epsilon+', guess accuracy '+a.guess_accuracy}).join('; ')+'.';
+}
+var MR=R.membership.rows,MO=['bccc_random','farrugia_random','elliptic_random','elliptic2_random','bccc_temporal','elliptic_temporal'];
+function blind(){
+  var c=frame('c-blind',MO.length*34+50,560),W=c.W,L=W<400?110:124,Rr=W<400?16:96,T=8,B=40,rh=(c.H-T-B)/MO.length,x=lin(0.4,1,L,W-Rr);
+  [0.4,0.5,0.6,0.7,0.8,0.9,1].forEach(function(t){el('line',{x1:x(t),x2:x(t),y1:T,y2:c.H-B,'class':t===0.5?'floor':'gl'},c.s);el('text',{x:x(t),y:c.H-B+17,'text-anchor':'middle','class':'tk'},c.s,fmt(t,1))});
+  el('text',{x:L+(W-Rr-L)/2,y:c.H-4,'text-anchor':'middle'},c.s,'Blind baseline AUC (0.5 is chance)');
+  MO.forEach(function(a,i){var yy=T+rh*(i+.5),m=MR[a],bad=m.status==='invalid';
+    if(bad)el('rect',{x:0,y:yy-rh/2+2,width:W,height:rh-4,rx:6,'class':'badrow'},c.s);
+    el('text',{x:L-10,y:yy+4,'text-anchor':'end','class':'lab'},c.s,NAME[a]);
+    mark(c.s,bad?'sq':'ci',x(m.blind),yy,5.5,bad?'f':'b');
+    el('text',{x:bad?x(m.blind)-10:x(m.blind)+10,y:yy+4,'text-anchor':bad?'end':'start','class':bad?'f':'b'},c.s,m.blind.toFixed(4));
+    if(W>=400)el('text',{x:W,y:yy+4,'text-anchor':'end','class':bad?'f':'b'},c.s,bad?'invalid':'interpretable')});
+  $('bd').textContent=MO.map(function(a){return NAME[a]+': '+MR[a].blind+', '+MR[a].status}).join('; ')+'.';
+}
+function mem(){
+  var c=frame('c-mem',MO.length*36+50,1100),W=c.W,L=W<420?110:136,Rr=W<500?16:150,T=8,B=40,rh=(c.H-T-B)/MO.length,x=lin(0,1,L,W-Rr);
+  [0,0.2,0.4,0.6,0.8,1].forEach(function(t){el('line',{x1:x(t),x2:x(t),y1:T,y2:c.H-B,'class':'gl'},c.s);el('text',{x:x(t),y:c.H-B+17,'text-anchor':'middle','class':'tk'},c.s,fmt(t,1))});
+  el('text',{x:L+(W-Rr-L)/2,y:c.H-4,'text-anchor':'middle'},c.s,'Membership advantage (0 means no leakage)');
+  MO.forEach(function(a,i){var yy=T+rh*(i+.5),m=MR[a],bad=m.status==='invalid';
+    if(bad)el('rect',{x:0,y:yy-rh/2+2,width:W,height:rh-4,rx:6,'class':'badrow'},c.s);
+    el('text',{x:L-10,y:yy+4,'text-anchor':'end','class':'lab'},c.s,NAME[a]);
+    mark(c.s,'di',x(m.np_legit),yy,5,'np o').setAttribute('stroke-width',2);mark(c.s,'di',x(m.np_fraud),yy,5,'np');mark(c.s,'ci',x(m.private_max_abs),yy,4.5,'b');
+    if(W>=500)el('text',{x:W,y:yy+4,'text-anchor':'end','class':bad?'f':'tk'},c.s,bad?'invalid: drift':'+'+m.np_fraud+' / +'+m.np_legit+' vs '+m.private_max_abs)});
+  $('mmd').textContent=MO.map(function(a){var m=MR[a];return NAME[a]+' ('+m.status+'): non-private fraud +'+m.np_fraud+', legitimate +'+m.np_legit+', largest private '+m.private_max_abs}).join('; ')+'.';
+}
 
 /* threat map */
-var L=R.linddun,cur=null;
-var chips=[{id:null,label:'All threats'}].concat(L.threats.map(function(t){return{id:t.id,label:t.id+' '+t.category}}));
+var LD=R.linddun,cur=null;
+$('pipe').innerHTML=LD.elements.map(function(e){return '<li data-e="'+e.id+'"><b>'+e.id+' '+esc(e.type)+'</b>'+esc(e.text.split(',')[0])+'</li>'}).join('');
+var chips=[{id:null,label:'All threats'}].concat(LD.threats.map(function(t){return{id:t.id,label:t.id+' '+t.category}}));
 $('chips').innerHTML=chips.map(function(c){return '<button type="button" class="chip" data-t="'+(c.id||'')+'" aria-pressed="'+(c.id===null)+'">'+esc(c.label)+'</button>'}).join('');
 function drawThreats(){
   Array.prototype.forEach.call($('chips').children,function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-t')||null)===cur))});
-  var t=L.threats.filter(function(x){return x.id===cur})[0];
-  $('tdesc').innerHTML=t?'<b>'+t.id+' '+esc(t.category)+'.</b> '+esc(t.text)+' Elements: '+t.elements.join(', ')+'. Evidence: '+esc(t.evidence)+'.':'<b>The pipeline:</b> '+L.elements.map(function(e){return e.id+' '+esc(e.text.split(',')[0].toLowerCase())}).join(' → ')+'.';
-  $('ctab').innerHTML=L.controls.filter(function(c){return !cur||c.threats.indexOf(cur)>=0}).map(function(c){
-    return '<tr><th scope="row">'+c.id+'</th><td>'+esc(c.text)+'</td><td>'+c.threats.join(', ')+'</td><td><span class="res '+c.residual+'">'+c.residual+'</span><br><span class="ae">'+esc(c.residual_note)+'</span></td><td class="ae">'+c.actionable+' · '+c.evidenced+' · '+c.proportionate+'</td></tr>'}).join('');
+  var t=LD.threats.filter(function(x){return x.id===cur})[0];
+  Array.prototype.forEach.call($('pipe').children,function(li){li.classList.toggle('on',!!t&&t.elements.indexOf(li.getAttribute('data-e'))>=0)});
+  $('tdesc').innerHTML=t?'<b>'+t.id+' '+esc(t.category)+'.</b> '+esc(t.text)+'. Evidence: '+esc(t.evidence)+(t.measured?' (measured)':'')+'.':'Seven threats, each traced to the pipeline elements above and answered by at least one control below.';
+  $('ctab').innerHTML=LD.controls.filter(function(c){return !cur||c.threats.indexOf(cur)>=0}).map(function(c){
+    return '<tr><th scope="row">'+c.id+'</th><td>'+esc(c.text)+'</td><td class="n" data-l="Threats">'+c.threats.join(', ')+'</td><td data-l="Residual risk"><span class="res '+c.residual+'">'+c.residual+'</span><br><span class="ae">'+esc(c.residual_note)+'</span></td><td class="ae" data-l="Actionable · Evidenced · Proportionate">'+c.actionable+' · '+c.evidenced+' · '+c.proportionate+'</td></tr>'}).join('');
 }
 $('chips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;cur=b.getAttribute('data-t')||null;drawThreats()});
 drawThreats();
-$('a5').innerHTML=L.gdpr_article5.map(function(a){return '<tr><td>'+esc(a.principle)+'</td><td>'+esc(a.how)+'</td><td><span class="res '+a.residual+'">'+a.residual+'</span></td></tr>'}).join('');
+$('a5').innerHTML=LD.gdpr_article5.map(function(a){return '<tr><td>'+esc(a.principle)+'</td><td>'+esc(a.how)+'</td><td><span class="res '+a.residual+'">'+a.residual+'</span></td></tr>'}).join('');
 
-/* regulation */
-var G=R.regulation,pull={detect:'Pulls toward: detect more',justify:'Pulls toward: explain each report',minimise:'Pulls toward: process less'};
-var INST={};G.instruments.forEach(function(i){INST[i.id]=i});
-$('reg').innerHTML=['mica','rts','gdpr'].map(function(id){var i=INST[id];return '<div class="inst '+id+'"><p class="pull">'+pull[i.pull]+'</p><h3>'+esc(i.name)+'</h3><p>'+esc(i.role)+'</p></div>'}).join('');
-var short={mica:'MiCA',rts:'Delegated Regulation',gdpr:'GDPR',aml:'AMLR'};
-$('tens').innerHTML=G.tensions.map(function(t){return '<li><b>'+t.between.map(function(b){return short[b]}).join(' against ')+':</b> '+esc(t.text)+'</li>'}).join('')+'<li><b>'+esc(INST.aml.name)+':</b> '+esc(INST.aml.role)+'</li>';
-$('ft').innerHTML=G.fraud_types.map(function(f){return '<tr><th scope="row">'+esc(f.type)+'</th><td>'+esc(f.signature)+'</td><td>'+esc(f.obligation)+'</td><td>'+esc(f.privacy)+'</td></tr>'}).join('');
+/* practice */
+var DC=R.deployment_check,ICON={Pass:'<path d="M3 8.5 6.5 12 13 4.5"/>',Fail:'<path d="M4 4l8 8M12 4l-8 8"/>'};
+$('scen').textContent='The report closes with a four-question check, applied to one scenario: '+DC.scenario.charAt(0).toLowerCase()+DC.scenario.slice(1)+'. Its rule: '+DC.rule.charAt(0).toLowerCase()+DC.rule.slice(1)+'.';
+$('qs').innerHTML=DC.questions.map(function(q,i){return '<li><span class="qn">'+(i+1)+'</span><div><p class="co">'+esc(q.component)+'</p><h3>'+esc(q.question)+'</h3><p>'+esc(q.evidence)+'.</p></div><span class="verdict '+q.outcome+'"><svg viewBox="0 0 16 16" aria-hidden="true">'+ICON[q.outcome]+'</svg>'+q.outcome+'</span></li>'}).join('');
+$('ft').innerHTML=G.fraud_types.map(function(f){return '<tr><th scope="row">'+esc(f.type)+'</th><td data-l="Signature">'+esc(f.signature)+'</td><td data-l="Obligation">'+esc(f.obligation)+'</td><td data-l="Privacy">'+esc(f.privacy)+'</td></tr>'}).join('');
 
-/* method tables */
-$('cuts').innerHTML=R.split_effect.temporal_cuts.map(function(c){return '<tr><td class="n">'+c.train_share_pct+'%</td><td class="n">'+c.train_fraud_full.toFixed(3)+'%</td><td class="n">'+c.test_fraud_full.toFixed(3)+'%</td></tr>'}).join('');
-$('ds').innerHTML=R.datasets.map(function(d){return '<tr><td>'+esc(d.name)+'<br><span class="ae" style="white-space:normal">'+d.chain+' · '+esc(d.labels)+'</span></td><td class="n">'+(d.rows?fmt(d.rows):'n/a')+'</td><td class="n">'+d.fraud_rate_pct.toFixed(3)+'%</td></tr>'}).join('');
+/* corrections, update */
+$('notes').innerHTML=R.inconsistencies.map(function(n){return '<li><span class="w">'+esc(n.where)+'</span>'+esc(n.text)+'</li>'}).join('');
+$('upd').innerHTML=R.update_2026.map(function(u){return '<li><span class="d">'+esc(u.date)+'</span><div><h3>'+esc(u.title)+'</h3><p>'+esc(u.fact)+'</p><p><b>What it means here:</b> '+esc(u.meaning)+'</p><p class="s">Source: <a href="'+esc(u.url)+'">'+esc(u.url.replace(/^https:\/\//,'').split('/')[0])+'</a>, accessed '+esc(u.accessed)+'</p></div></li>'}).join('');
 
-/* update and notes */
-$('upd').innerHTML=R.update_2026.map(function(u){return '<li><span class="d">'+esc(u.date)+'</span><h3>'+esc(u.title)+'</h3><p>'+esc(u.fact)+'</p><p><b>What it means here:</b> '+esc(u.meaning)+'</p><p class="src">Source: <a href="'+esc(u.url)+'">'+esc(u.url.replace(/^https:\/\//,'').split('/')[0])+'</a>, accessed '+esc(u.accessed)+'</p></li>'}).join('');
-$('notes').innerHTML=R.inconsistencies.map(function(n){return '<li><b>'+esc(n.where)+'.</b> '+esc(n.text)+'</li>'}).join('');
+/* copy */
+Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'),function(b){b.addEventListener('click',function(){var t=$(b.getAttribute('data-copy')).textContent;
+  function done(ok){b.textContent=ok?'Copied':'Select and copy';setTimeout(function(){b.textContent='Copy'},1800)}
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(false)});else done(false)})});
+
+/* nav state */
+var links=Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.setAttribute('aria-current',String(a.getAttribute('href')==='#'+e.target.id))})})},{rootMargin:'-30% 0px -60% 0px'});
+  links.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)})}
+
+function all(){drawFlow();render();dial();waffle();dumb();cost();slope();cuts();aud();blind();mem()}
+all();
+var rz,lw=window.innerWidth;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(window.innerWidth!==lw){lw=window.innerWidth;all()}},150)});
 })();
 </script>
 </body>

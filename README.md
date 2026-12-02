@@ -10,29 +10,19 @@
 
 ## How it works
 
-```mermaid
-flowchart LR
-  D["Ethereum and Bitcoin<br/>6 dataset arms"] --> L["Leakage-controlled<br/>splits"]
-  L --> G["Grid: 2 mechanisms x 5 epsilon<br/>x 6 balances x 3 seeds<br/>= 1,296 configurations"]
-  G --> U["Detection utility<br/>(lift)"]
-  G --> P["Membership audit<br/>(privacy)"]
-  U --> T["Trade-off"]
-  P --> T
-  T --> LD["LINDDUN threats<br/>10 controls"]
-  LD --> RG["GDPR, MiCA,<br/>Delegated Regulation"]
-```
+![Method flow: four datasets, leakage control, random and temporal splits, the 1,296-run grid, lift, and the privacy audit](media/flow.svg)
 
 ## Screenshots
 
-<p><img src="media/desktop.png" alt="Desktop view" width="70%"> <img src="media/phone.png" alt="Phone view" width="24%"></p>
-
+<p><img src="media/desktop.png" alt="Desktop view: the opening finding and headline numbers" width="70%"> <img src="media/phone.png" alt="Phone view of the opening" width="24%"></p>
 
 This repository presents the results of my research report *Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures* (Ashutosh Pal Singh, 2026). It holds:
 
-- `docs/index.html`: a single static page with a trade-off explorer (dataset, mechanism, privacy budget, class balance), a LINDDUN threat map, a regulation map, method notes and a sourced 2026 update. No libraries, no CDNs.
+- `docs/index.html`: a single static page, read like a paper: the finding, the problem, an animated method diagram, a trade-off explorer and nine results charts, the LINDDUN threat model, what it means for a compliance team, limits, corrections to the written report, a sourced 2026 update and how to cite. Light and dark themes. No libraries, no CDNs.
 - `data/results.json`: every table the page draws from, transcribed from the report.
 - `results/summary.json`: headline and metrics, generated from the data.
-- `tests/`: checks that the grid adds up to 1,296, that values sit in range, and that the summary and page match the data.
+- `tests/`: checks that the grid adds up to 1,296, that values sit in range, that every figure-read value agrees with Table 11 and Section 5.2, and that the summary and page match the data.
+- `media/`: the walkthrough animation, the method diagram (`flow.svg`) and screenshots.
 
 Lift below is PR-AUC divided by the fraud rate, so 1 is chance and anything at or below 1.30 means nothing was learned.
 
@@ -103,14 +93,29 @@ The answer to RQ3 is "partly": detection and privacy can be met together, but ju
 ## Limits
 
 - **No code is shipped and nothing was re-run.** This repository is built from the report: every number is transcribed from its tables and text. The experiment pipeline is not included.
-- Values the report only plots (lift at ε 1, 3 and 5; the full balance curves) are not shown. The ε 0.5 points on the page are derived from changes stated in the text and are marked as derived.
+- Lift at ε 1, 3 and 5, and at the 2, 5, 10 and 20 per cent balances, appears in the report only as plots (Figures 7 and 8). Those values are read from the figure images and labelled as such; see *Values read from figures* below.
 - Labels on the primary dataset are Etherscan tags, a proxy for fraud rather than fraud itself.
 - The booster is a reimplementation; feature bounds were derived from training data, which spends budget the reported ε does not count.
 - The threat model covers one pipeline and was assessed by its author.
 
-## Notes on internal consistency
+## Values read from figures
 
-While transcribing I found places where the text and the tables disagree. The page and data follow the tables. The main ones:
+Figures 7 and 8 plot lift at every budget (natural balance) and every balance (ε 10); the report tabulates only ε 10 at natural and parity. To show the full curves, each marker centre was located by colour in the 2,047-pixel-wide figure image and converted to lift against the panel's tick marks. Precision is one pixel, which in lift units is:
+
+| Arm | Figure 7 (budget) | Figure 8 (balance) |
+|---|---|---|
+| bccc_random | ±0.027 | ±0.027 |
+| bccc_temporal | ±0.003 | ±0.005 |
+| farrugia_random | ±0.009 | ±0.009 |
+| elliptic_random | ±0.020 | ±0.023 |
+| elliptic_temporal | ±0.026 | ±0.029 |
+| elliptic2_random | ±0.001 | ±0.001 |
+
+Every ε 10 point read from the figures, natural and parity, agrees with Table 11 within one pixel, and the read change from ε 0.5 to 10 agrees with the changes stated in Section 5.2 within two. The tests check both. The values are in `data/results.json` under `figure_reads`.
+
+## Corrections to the written report
+
+Checking every table against the text turned up places where the two disagree. The page and the data follow the tables. The main ones:
 
 - The abstract gives the balance-to-budget variance ratio as 31:1 to 1,219:1 on every arm; Table 12 gives 20.6:1 to 3,644,225.8:1 for the forest and 0.1:1 to 0.5:1 for the booster.
 - The abstract's "lift of up to 9.81" and "17 of 30 combinations" appear in no results table.
@@ -118,7 +123,7 @@ While transcribing I found places where the text and the tables disagree. The pa
 - Retained feature counts are given as 139 and 137, with 32, 33 or 34 columns excluded.
 - The forest's explanation overlap is said to be at or below chance on every arm; Table 15 puts it above chance on four of five arms by split frequency.
 
-The full list is in `data/results.json` under `inconsistencies` and on the page.
+The full list of twelve is on the page and in `data/results.json` under `inconsistencies`.
 
 ## 2026 update
 
