@@ -1,0 +1,43 @@
+{
+  "project": "defi-fraud-detection-differential-privacy",
+  "headline": "Across 1,296 configurations on public Ethereum and Bitcoin fraud data, which setting decides whether a differentially private detector works depends on the mechanism: the private gradient booster beat the private random forest in 94.8% of 540 matched cells, and at epsilon 10 it lost 1.6% to 24.5% of non-private performance where the forest lost 62.0% to 91.5%.",
+  "metrics": [
+    {
+      "label": "Configurations reported",
+      "value": "1,296"
+    },
+    {
+      "label": "Booster wins matched cells",
+      "value": "94.8% of 540"
+    },
+    {
+      "label": "Median lift advantage",
+      "value": "2.99 (95% CI 2.72 to 4.06)"
+    },
+    {
+      "label": "Privacy cost at epsilon 10, booster",
+      "value": "1.6% to 24.5%"
+    },
+    {
+      "label": "Privacy cost at epsilon 10, forest",
+      "value": "62.0% to 91.5%"
+    },
+    {
+      "label": "Arms where budget matters, forest",
+      "value": "1 of 6"
+    },
+    {
+      "label": "Arms where budget matters, booster",
+      "value": "6 of 6"
+    },
+    {
+      "label": "Highest audited epsilon, private",
+      "value": "0.014 (non-private 0.244)"
+    },
+    {
+      "label": "LINDDUN controls, high residual risk",
+      "value": "3 of 10"
+    }
+  ],
+  "charts": []
+}

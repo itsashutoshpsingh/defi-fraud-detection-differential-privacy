@@ -1,0 +1,244 @@
+{
+  "source": {
+    "author": "Ashutosh Pal Singh",
+    "year": 2026,
+    "title": "Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures",
+    "type": "Research report",
+    "note": "Every value below is transcribed by hand from the report's tables and text. Table and section numbers refer to the report. Nothing was re-run."
+  },
+  "grid": {
+    "epsilons": [0.5, 1, 3, 5, 10],
+    "balances": ["natural", "50%", "20%", "10%", "5%", "2%"],
+    "seeds": 3,
+    "arms": 6,
+    "private_mechanisms": 2,
+    "non_private_controls": 2,
+    "stated_per_arm": 216,
+    "stated_matched_pairs": 540,
+    "stated_total": 1296,
+    "lift_floor": 1.30,
+    "where": "Sections 3.4 and 5.1; Appendix D"
+  },
+  "mechanisms": {
+    "booster": {"label": "DP gradient booster", "basis": "Grislain and Gonzalvez (2021), reimplemented in NumPy; splits chosen from the data by the exponential mechanism, so budget is spent on structure"},
+    "forest": {"label": "DP random forest", "basis": "Fletcher and Islam (2017) via diffprivlib; random split points, budget spent only on leaf labels"}
+  },
+  "datasets": [
+    {"id": "bccc", "name": "BCCC-DeFiFraudTrans-2025", "chain": "Ethereum", "labels": "Etherscan tags", "rows": 1026867, "fraud": 88793, "legit": 938074, "fraud_rate_pct": 8.647, "wallets": 9374, "years": "2017 to 2024", "documented_features": 79, "released_columns": 171, "usable_features": 139, "role": "Primary"},
+    {"id": "farrugia", "name": "Farrugia accounts", "chain": "Ethereum", "labels": "Etherscamdb and Etherscan phishing list", "rows": 9841, "fraud": 2179, "fraud_rate_pct": 22.142, "usable_features": 37, "role": "Control: independent labels, high fraud rate"},
+    {"id": "elliptic", "name": "Elliptic", "chain": "Bitcoin", "labels": "Professional analysts", "rows_total": 203769, "rows_unlabelled": 157205, "rows": 46564, "fraud": 4545, "fraud_rate_pct": 9.761, "usable_features": 165, "time_steps": 49, "role": "Control: cross-chain, independent labels, real time index"},
+    {"id": "elliptic2", "name": "Elliptic2 (subgraphs)", "chain": "Bitcoin", "labels": "Elliptic", "fraud_rate_pct": 2.329, "usable_features": 10, "role": "Control: structural subgraph features only"}
+  ],
+  "arms": [
+    {"id": "bccc_random", "dataset": "bccc", "split": "Stratified random", "chance": 0.08615},
+    {"id": "bccc_temporal", "dataset": "bccc", "split": "Temporally ordered", "chance": 0.27227},
+    {"id": "farrugia_random", "dataset": "farrugia", "split": "Stratified random", "chance": 0.22350},
+    {"id": "elliptic_random", "dataset": "elliptic", "split": "Stratified random", "chance": 0.09735},
+    {"id": "elliptic_temporal", "dataset": "elliptic", "split": "Temporally ordered", "chance": 0.06292},
+    {"id": "elliptic2_random", "dataset": "elliptic2", "split": "Stratified random", "chance": 0.02329}
+  ],
+  "lift_eps10": {
+    "where": "Table 11. Lift = PR-AUC / chance, at epsilon 10",
+    "rows": {
+      "bccc_random":       {"booster_natural": 11.41, "booster_parity": 11.32, "forest_natural": 4.32, "forest_parity": 4.34},
+      "bccc_temporal":     {"booster_natural": 1.82,  "booster_parity": 1.65,  "forest_natural": 1.34, "forest_parity": 1.27},
+      "farrugia_random":   {"booster_natural": 4.14,  "booster_parity": 4.02,  "forest_natural": 1.17, "forest_parity": 1.96},
+      "elliptic_random":   {"booster_natural": 8.31,  "booster_parity": 7.77,  "forest_natural": 1.00, "forest_parity": 5.65},
+      "elliptic_temporal": {"booster_natural": 10.51, "booster_parity": 10.42, "forest_natural": 1.00, "forest_parity": 4.42},
+      "elliptic2_random":  {"booster_natural": 1.11,  "booster_parity": 1.08,  "forest_natural": 1.00, "forest_parity": 1.08}
+    }
+  },
+  "budget_change_natural": {
+    "where": "Section 5.2. Change in lift from epsilon 0.5 to 10 at the natural balance, where the text states it",
+    "booster": {"elliptic_random": 1.78, "farrugia_random": 1.30, "elliptic_temporal": 1.15},
+    "forest": {"bccc_random": 0.001, "bccc_temporal": 0.001, "farrugia_random": 0.018, "elliptic_random": 0.001, "elliptic_temporal": 0.001, "elliptic2_random": 0.001}
+  },
+  "privacy_cost_pct_eps10": {
+    "where": "Table 14. Percentage of non-private performance lost at epsilon 10 (no row for elliptic2_random)",
+    "rows": {
+      "bccc_random":       {"booster_natural": 1.6,  "booster_parity": 2.5,  "forest_natural": 62.8, "forest_parity": 62.6},
+      "bccc_temporal":     {"booster_natural": 24.5, "booster_parity": 34.2, "forest_natural": 62.0, "forest_parity": 59.1},
+      "farrugia_random":   {"booster_natural": 6.9,  "booster_parity": 9.4,  "forest_natural": 73.6, "forest_parity": 55.7},
+      "elliptic_random":   {"booster_natural": 17.8, "booster_parity": 22.8, "forest_natural": 90.0, "forest_parity": 43.5},
+      "elliptic_temporal": {"booster_natural": 14.0, "booster_parity": 16.1, "forest_natural": 91.5, "forest_parity": 62.7}
+    }
+  },
+  "variance_ratio": {
+    "where": "Table 12 (ratio of variance in lift due to class balance over variance due to budget; above 1 means balance governs). booster_fig9 holds the two-decimal labels printed on Figure 9",
+    "rows": {
+      "bccc_random":       {"forest": 31749.6,   "booster": 0.2, "booster_fig9": 0.22, "forest_seed_sd": 0.9805, "booster_seed_sd": 0.0384},
+      "bccc_temporal":     {"forest": 20.6,      "booster": 0.5, "booster_fig9": 0.46, "forest_seed_sd": 0.2609, "booster_seed_sd": 0.1077},
+      "farrugia_random":   {"forest": 2207.9,    "booster": 0.1, "booster_fig9": 0.11, "forest_seed_sd": 0.2599, "booster_seed_sd": 0.1831},
+      "elliptic_random":   {"forest": 3644225.8, "booster": 0.1, "booster_fig9": 0.11, "forest_seed_sd": 0.1536, "booster_seed_sd": 0.3359},
+      "elliptic_temporal": {"forest": 5230.4,    "booster": 0.2, "booster_fig9": 0.25, "forest_seed_sd": 0.3452, "booster_seed_sd": 0.3705},
+      "elliptic2_random":  {"forest": 2404.4,    "booster": 0.1, "booster_fig9": 0.08, "forest_seed_sd": 0.0024, "booster_seed_sd": 0.0213}
+    }
+  },
+  "kruskal_wallis": {
+    "where": "Table 13. p is an upper bound when p_lt is true; effect is epsilon-squared, null where the report records none",
+    "rows": {
+      "bccc_random":       {"booster_budget": {"p": 0.0001, "p_lt": true, "effect": 0.82}, "booster_balance": {"p": 0.035, "effect": 0.08}, "forest_budget": {"p": 0.984, "effect": null}, "forest_balance": {"p": 0.464, "effect": null}},
+      "bccc_temporal":     {"booster_budget": {"p": 0.0001, "p_lt": true, "effect": 0.32}, "booster_balance": {"p": 0.011, "effect": 0.12}, "forest_budget": {"p": 0.740, "effect": null}, "forest_balance": {"p": 0.038, "effect": 0.08}},
+      "farrugia_random":   {"booster_budget": {"p": 0.0001, "p_lt": true, "effect": 0.86}, "booster_balance": {"p": 0.274, "effect": null}, "forest_budget": {"p": 0.759, "effect": null}, "forest_balance": {"p": 0.0001, "p_lt": true, "effect": 0.39}},
+      "elliptic_random":   {"booster_budget": {"p": 0.0001, "p_lt": true, "effect": 0.84}, "booster_balance": {"p": 0.333, "effect": null}, "forest_budget": {"p": 0.049, "effect": 0.06}, "forest_balance": {"p": 0.0001, "p_lt": true, "effect": 0.46}},
+      "elliptic_temporal": {"booster_budget": {"p": 0.0001, "p_lt": true, "effect": 0.65}, "booster_balance": {"p": 0.470, "effect": null}, "forest_budget": {"p": 0.997, "effect": null}, "forest_balance": {"p": 0.0001, "p_lt": true, "effect": 0.44}},
+      "elliptic2_random":  {"booster_budget": {"p": 0.0001, "p_lt": true, "effect": 0.43}, "booster_balance": {"p": 0.287, "effect": null}, "forest_budget": {"p": 0.993, "effect": null}, "forest_balance": {"p": 0.0001, "p_lt": true, "effect": 0.83}}
+    }
+  },
+  "mechanism_comparison": {
+    "where": "Section 5.5",
+    "matched_pairs": 540,
+    "booster_higher_pct": 94.8,
+    "median_lift_advantage": 2.99,
+    "bootstrap_ci95": [2.72, 4.06],
+    "bootstrap_resamples": 5000,
+    "wilcoxon_p": 2.9e-84,
+    "advantage_eps10_natural": {"bccc_random": 2.6, "farrugia_random": 3.5, "elliptic_random": 8.3, "elliptic_temporal": 10.5}
+  },
+  "split_effect": {
+    "where": "Section 5.7 and Table 8",
+    "bccc_random": {"booster": 11.41, "control": 11.60},
+    "bccc_temporal": {"booster": 1.82, "control": 2.41},
+    "bccc_temporal_train_fraud_pct": 0.684,
+    "bccc_temporal_test_fraud_pct": 27.227,
+    "temporal_cuts": [
+      {"train_share_pct": 50, "train_fraud_full": 0.004, "test_fraud_full": 17.290, "train_fraud_restricted": 0.115, "test_fraud_restricted": 22.904},
+      {"train_share_pct": 60, "train_fraud_full": 0.024, "test_fraud_full": 21.581, "train_fraud_restricted": 1.057, "test_fraud_restricted": 27.189},
+      {"train_share_pct": 70, "train_fraud_full": 0.684, "test_fraud_full": 27.227, "train_fraud_restricted": 1.723, "test_fraud_restricted": 34.344},
+      {"train_share_pct": 80, "train_fraud_full": 1.348, "test_fraud_full": 37.841, "train_fraud_restricted": 4.003, "test_fraud_restricted": 41.534},
+      {"train_share_pct": 90, "train_fraud_full": 5.879, "test_fraud_full": 33.555, "train_fraud_restricted": 10.115, "test_fraud_restricted": 24.060}
+    ],
+    "peak_decile_fraud_pct": 59.01
+  },
+  "explanation_overlap": {
+    "where": "Table 15. Features shared with the non-private top fifteen; elliptic2_random excluded (ten features)",
+    "rows": {
+      "bccc_random":       {"chance": 1.62, "booster_split": 6.00, "booster_perm": 2.00, "forest_split": 2.67, "forest_perm": 1.00},
+      "bccc_temporal":     {"chance": 1.62, "booster_split": 5.33, "booster_perm": 3.33, "forest_split": 2.33, "forest_perm": 1.33},
+      "farrugia_random":   {"chance": 5.92, "booster_split": 9.00, "booster_perm": 9.33, "forest_split": 5.00, "forest_perm": 6.00},
+      "elliptic_random":   {"chance": 1.36, "booster_split": 2.00, "booster_perm": 3.00, "forest_split": 2.33, "forest_perm": 2.33},
+      "elliptic_temporal": {"chance": 1.36, "booster_split": 4.00, "booster_perm": 2.00, "forest_split": 2.33, "forest_perm": 2.00}
+    },
+    "forest_rank_corr_range": [-0.119, 0.054],
+    "booster_rank_corr": {"bccc_random": 0.439, "farrugia_random": 0.572}
+  },
+  "audit": {
+    "where": "Table 16. One-run audit (Steinke, Nasr and Jagielski, 2023), six arms pooled, three seeds",
+    "audited_runs": 126,
+    "rows": [
+      {"mechanism": "forest", "epsilon": 0.5, "guess_accuracy": 0.4976, "audited_epsilon": 0.000},
+      {"mechanism": "forest", "epsilon": 1, "guess_accuracy": 0.4968, "audited_epsilon": 0.000},
+      {"mechanism": "forest", "epsilon": 10, "guess_accuracy": 0.4964, "audited_epsilon": 0.000},
+      {"mechanism": "booster", "epsilon": 0.5, "guess_accuracy": 0.4997, "audited_epsilon": 0.000},
+      {"mechanism": "booster", "epsilon": 1, "guess_accuracy": 0.4958, "audited_epsilon": 0.014},
+      {"mechanism": "booster", "epsilon": 10, "guess_accuracy": 0.4930, "audited_epsilon": 0.000},
+      {"mechanism": "non_private_forest", "epsilon": null, "guess_accuracy": 0.5357, "audited_epsilon": 0.244}
+    ]
+  },
+  "membership": {
+    "where": "Table 17. Signed advantage = 2 x AUC - 1 within each class; blind baseline = AUC of a model separating train from test without seeing the detector",
+    "rows": {
+      "bccc_random":       {"blind": 0.4967, "status": "interpretable", "np_fraud": 0.017, "np_legit": 0.001, "private_max_abs": 0.009},
+      "farrugia_random":   {"blind": 0.5195, "status": "interpretable", "np_fraud": 0.134, "np_legit": 0.106, "private_max_abs": 0.026},
+      "elliptic_random":   {"blind": 0.5007, "status": "interpretable", "np_fraud": 0.078, "np_legit": 0.153, "private_max_abs": 0.018},
+      "elliptic2_random":  {"blind": 0.4932, "status": "interpretable", "np_fraud": 0.181, "np_legit": 0.011, "private_max_abs": 0.049},
+      "bccc_temporal":     {"blind": 0.9459, "status": "invalid", "np_fraud": 0.992, "np_legit": 0.045, "private_max_abs": 0.944},
+      "elliptic_temporal": {"blind": 0.9983, "status": "invalid", "np_fraud": 0.701, "np_legit": 0.531, "private_max_abs": 0.170}
+    }
+  },
+  "non_result": {"where": "Section 5.11", "arm": "elliptic2_random", "lift_range": [1.00, 1.13], "control_lifts": [1.05, 1.09]},
+  "preparation": {
+    "where": "Sections 3.2 and 3.3",
+    "label_column": "flag",
+    "label_column_corr": 1.0,
+    "proxy_corr_threshold": 0.98,
+    "compressed_columns": 26,
+    "compress_rule": "absolute skew above 10, or magnitude beyond float32; signed log1p",
+    "largest_value": 1.23e45,
+    "accuracy_of_all_legit_pct": 91.353
+  },
+  "linddun": {
+    "where": "Tables 19 to 23",
+    "elements": [
+      {"id": "E1", "type": "External entity", "text": "Public ledger, the source of transaction records"},
+      {"id": "P1", "type": "Process", "text": "Feature extraction and cleaning"},
+      {"id": "D1", "type": "Data store", "text": "Prepared dataset, 139 features and a label per record"},
+      {"id": "P2", "type": "Process", "text": "Model training, where the privacy mechanism is applied"},
+      {"id": "D2", "type": "Data store", "text": "The trained model and its parameters"},
+      {"id": "P3", "type": "Process", "text": "Scoring and alert generation at a chosen threshold"},
+      {"id": "E2", "type": "External entity", "text": "The supervisory authority receiving a suspicious transaction report"}
+    ],
+    "threats": [
+      {"id": "T1", "category": "Linking", "text": "Records from the same wallet are linkable across the dataset, and clustering heuristics link ledger activity to real-world actors", "elements": ["E1", "D1"], "evidence": "Meiklejohn et al. (2013)", "measured": false},
+      {"id": "T2", "category": "Identifying", "text": "Aggregate wallet features single out individuals: 989,484 of 1,026,867 records carry a unique feature vector", "elements": ["D1"], "evidence": "Measured on the primary dataset", "measured": true},
+      {"id": "T3", "category": "Non-repudiation", "text": "Ledger immutability means records cannot be erased, so GDPR Article 17 cannot be met at source", "elements": ["E1"], "evidence": "EDPB (2026)", "measured": false},
+      {"id": "T4", "category": "Detecting", "text": "An adversary can tell whether a record trained the model, revealing that a wallet was investigated", "elements": ["D2"], "evidence": "Measured, Section 5.10", "measured": true},
+      {"id": "T5", "category": "Data disclosure", "text": "The model discloses training data through its parameters, including the per-feature bounds the mechanism needs", "elements": ["P2", "D2"], "evidence": "Section 3.4", "measured": false},
+      {"id": "T6", "category": "Unawareness", "text": "Wallet holders do not know their transactions train a detection model", "elements": ["E1", "P1"], "evidence": "Not testable here", "measured": false},
+      {"id": "T7", "category": "Non-compliance", "text": "A report to the supervisor cannot be justified if the model's stated reasons are not its actual reasons", "elements": ["P3", "E2"], "evidence": "Measured, Section 5.8", "measured": true}
+    ],
+    "controls": [
+      {"id": "C1", "threats": ["T1", "T2"], "text": "Exclude identifiers, hashes and addresses before training; record every exclusion with its reason", "residual": "Low", "residual_note": "Aggregate features stay distinctive, so linkage is reduced, not removed", "actionable": "Present", "evidenced": "Present", "proportionate": "Present"},
+      {"id": "C2", "threats": ["T2"], "text": "Screen for label proxies by two independent signatures before reporting any figure", "residual": "Low", "residual_note": "Two proxies found and removed", "actionable": "Present", "evidenced": "Present", "proportionate": "Present"},
+      {"id": "C3", "threats": ["T5"], "text": "Train under differential privacy and record the budget", "residual": "Medium", "residual_note": "Utility loss, see C6", "actionable": "Present", "evidenced": "Present", "proportionate": "Partial"},
+      {"id": "C4", "threats": ["T5"], "text": "Declare per-feature bounds in advance rather than deriving them from data", "residual": "High", "residual_note": "Not implemented", "actionable": "Partial", "evidenced": "Absent", "proportionate": "Partial"},
+      {"id": "C5", "threats": ["T4"], "text": "Audit by membership inference on a class-matched, time-decoupled sample, reporting per-class signed advantage", "residual": "Low", "residual_note": "Low under random splits; uninterpretable under temporal splits", "actionable": "Partial", "evidenced": "Present", "proportionate": "Present"},
+      {"id": "C6", "threats": ["T5"], "text": "Rebalance training data by discarding majority rows, never by synthesis", "residual": "Low", "residual_note": "Restores lift from 1.32 to 6.75 at a cost of 15.7 to 30.2 per cent", "actionable": "Present", "evidenced": "Present", "proportionate": "Present"},
+      {"id": "C7", "threats": ["T7"], "text": "Record that the model's explanation is not stable under privacy, and do not cite feature importance as the basis of a report", "residual": "Medium", "residual_note": "Documented, not removed", "actionable": "Present", "evidenced": "Present", "proportionate": "Present"},
+      {"id": "C8", "threats": ["T7"], "text": "Select the operating point by cost ratio and record the alert-to-fraud ratio", "residual": "Medium", "residual_note": "Ratios of 1.6 to 14.5 measured", "actionable": "Present", "evidenced": "Present", "proportionate": "Partial"},
+      {"id": "C9", "threats": ["T3"], "text": "Record that erasure cannot be effected at source, and confine erasure to derived stores", "residual": "High", "residual_note": "Not solvable within the pipeline", "actionable": "Present", "evidenced": "Present", "proportionate": "Absent"},
+      {"id": "C10", "threats": ["T6"], "text": "Publish a processing notice describing the detection purpose", "residual": "High", "residual_note": "Not implemented", "actionable": "Present", "evidenced": "Absent", "proportionate": "Present"}
+    ],
+    "gdpr_article5": [
+      {"principle": "5(1)(a) Lawfulness, fairness, transparency", "how": "Not addressed; T6 untreated", "residual": "High"},
+      {"principle": "5(1)(b) Purpose limitation", "how": "Feature set restricted to detection-relevant fields", "residual": "Low"},
+      {"principle": "5(1)(c) Data minimisation", "how": "Identifiers, hashes and addresses excluded before training", "residual": "Low"},
+      {"principle": "5(1)(d) Accuracy", "how": "Labels inherit Etherscan tagging errors", "residual": "Medium"},
+      {"principle": "5(1)(e) Storage limitation", "how": "Prepared dataset kept for reproduction only; no raw ledger copy", "residual": "Low"},
+      {"principle": "5(1)(f) Integrity and confidentiality", "how": "Differential privacy at training", "residual": "Medium"},
+      {"principle": "5(2) Accountability", "how": "Preparation record, audit result and control register", "residual": "Low"}
+    ]
+  },
+  "regulation": {
+    "where": "Sections 2.7 and 4.5; Table 6",
+    "instruments": [
+      {"id": "mica", "name": "MiCA, Regulation (EU) 2023/1114", "pull": "detect", "role": "Creates the duty. Article 92: persons professionally arranging transactions must keep effective arrangements to prevent and detect market abuse."},
+      {"id": "rts", "name": "Commission Delegated Regulation (EU) 2025/885", "pull": "justify", "role": "Specifies the arrangements: suspicious transaction and order reports on set templates, applied in proportion to scale. In force from 9 September 2025. A report must be justifiable."},
+      {"id": "gdpr", "name": "GDPR, Regulation (EU) 2016/679", "pull": "minimise", "role": "Constrains the processing: Article 5 purpose limitation and minimisation, Article 25 protection by design, Article 35 impact assessment for large-scale monitoring, Article 17 erasure. Read for blockchains by EDPB Guidelines 02/2025 (v2.0, 7 July 2026)."},
+      {"id": "aml", "name": "AMLR (EU) 2024/1624 and Transfer of Funds Regulation (EU) 2023/1113", "pull": "detect", "role": "Add due-diligence and travel-rule duties that bear on the suspicious-wallet type."}
+    ],
+    "tensions": [
+      {"between": ["mica", "gdpr"], "text": "The most effective detection point, live mempool observation, is bulk monitoring: purpose limitation, minimisation and an Article 35 assessment all bite."},
+      {"between": ["rts", "gdpr"], "text": "Differential privacy answers minimisation, but for the private forest it scrambles the feature ranking a report would cite (T7). Detection and privacy can be met together; justification cannot, on this evidence."},
+      {"between": ["gdpr"], "text": "Article 17 erasure cannot be met on an immutable ledger; only derived stores can be cleaned (C9)."}
+    ],
+    "fraud_types": [
+      {"type": "Rug pull", "signature": "First-day liquidity removal; holder concentration; deployer reuse", "obligation": "MiCA Arts 86 to 92; RTS 2025/885; FCA PS26/9", "privacy": "Deployer and holder profiling is personal-data processing. Train under DP"},
+      {"type": "Flash-loan exploit", "signature": "Atomic borrow, manipulate, repay; oracle deviation", "obligation": "MiCA Art 90; Art 92 systems duty; RTS reporting templates", "privacy": "Trace analysis risks re-identification. Report aggregate, noised statistics"},
+      {"type": "Wash trading", "signature": "Self-trades and volume-matched cycles; volume anomalies", "obligation": "MiCA Art 91; ESMA supervisory guidelines", "privacy": "Counterparty identification is inherent. Pseudonymised reporting with controlled release"},
+      {"type": "Bot attack and MEV", "signature": "Priority-gas bidding, sandwich ordering, sniping", "obligation": "Abuse avenue flagged, liability unsettled; Art 92 duty", "privacy": "Mempool surveillance is bulk monitoring. GDPR Arts 5 and 35"},
+      {"type": "Suspicious wallet", "signature": "Lifetime, velocity, graph-position anomalies", "obligation": "AMLR due diligence; Travel Rule; FATF R.15", "privacy": "Account profiling engages the GDPR. The DP-trained classifier is the unmeasured case"}
+    ]
+  },
+  "inconsistencies": [
+    {"where": "Abstract, Section 4.2, Section 7.3", "text": "The class-balance to budget variance ratio is given as 31:1 to 1,219:1 on every arm. Table 12 gives 20.6:1 to 3,644,225.8:1 for the forest and 0.1:1 to 0.5:1 for the booster, where the budget governs instead."},
+    {"where": "Abstract", "text": "'Lift of up to 9.81' at parity and '17 of 30 arm-and-balance combinations' do not appear in any results table. Table 11 parity lift peaks at 11.32 (booster) and 5.65 (forest)."},
+    {"where": "Section 3.3 against Sections 5.1 and 5.7", "text": "The temporal arm is said to use a 90 per cent cut in the restricted range (test fraud 24.060 per cent), but the bccc_temporal chance level 0.27227 and the 0.684 / 27.227 per cent train/test rates match the 70 per cent cut on the full range in Table 8."},
+    {"where": "Sections 3.3, Figure 4, Table 21, Appendix C", "text": "Column counts disagree: 30 + 3 removed leaving 139 of 171 (which would be 138); Figure 4 says 4 + 28; Table 21 and Appendix C say 34 excluded, and Appendix C says 137 retained."},
+    {"where": "Section 5.8 and Table 15", "text": "The forest is said to sit at or below chance overlap on every arm, but Table 15 puts its split-frequency overlap above chance on four of five arms (for example 2.67 against 1.62). The rank correlations (-0.119 to 0.054) carry the claim better."},
+    {"where": "Section 5.3 and Table 11", "text": "Forest lift at parity on elliptic2_random is 1.07 in the text and 1.08 in the table."},
+    {"where": "Section 2.4 and Table 3", "text": "Farrugia is described as a 47 per cent illicit sample, but Table 3 gives 2,179 of 9,841 accounts, 22.142 per cent."},
+    {"where": "Table 22 and Table 14", "text": "Control C3 cites a utility loss of 16 to 92 per cent; Table 14 ranges from 1.6 to 91.5 per cent."},
+    {"where": "Section 6.13", "text": "Says conclusions are limited by the absence of formal significance testing, though Sections 5.4 and 5.5 report Kruskal-Wallis and Wilcoxon tests."},
+    {"where": "Table 12 and Figure 9", "text": "Booster ratios are rounded to one decimal in the table (0.2, 0.5, 0.1, 0.1, 0.2, 0.1) and printed as 0.22, 0.46, 0.11, 0.11, 0.25, 0.08 on the figure; 1/0.08 = 12.5 falls outside the stated 'factors between two and ten'."},
+    {"where": "Cross-references", "text": "Section 5.6 cites Table 13 for the privacy cost (Table 14); Table 18 cites Tables 10, 13, 16 and Section 5.9 for results in Tables 11, 14, 17 and Section 5.11; Tables 20 and 22 point to Tables 14 and 15 for elements and threats (Tables 19 and 20); Table 24 cites Section 5.5 for split design (Section 5.7)."},
+    {"where": "Appendix G", "text": "'Seeds are fixed at 42' while every cell is run with three seeds."}
+  ],
+  "update_2026": [
+    {"id": "mica", "title": "MiCA's transitional period is over", "date": "1 July 2026", "fact": "ESMA's public statement of 23 June 2026 (ESMA75-113276571-1710) says the MiCA transitional period ends on 1 July 2026. Unauthorised crypto-asset service providers must wind down their EU business and keep AML/CFT controls running while they do, including transaction monitoring and suspicious transaction reporting.", "meaning": "The Article 92 detection duty that the report builds on now applies to every crypto-asset service provider active in the EU, with no grandfathered firms left.", "url": "https://www.esma.europa.eu/sites/default/files/2026-06/ESMA75-113276571-1710_Public_Statement_MiCA_transitional_period_ends.pdf", "accessed": "2026-12-02"},
+    {"id": "amla", "title": "AMLA holds the EU AML/CFT mandates", "date": "1 January 2026", "fact": "The EBA and the EU Anti-Money Laundering Authority (AMLA) completed the transfer of all AML/CFT mandates and functions to AMLA on 1 January 2026. AMLA will also directly supervise 40 of the most complex financial institutions or groups in the EU.", "meaning": "The suspicious-wallet obligations in the regulation map (AMLR due diligence) now have one EU authority behind them.", "url": "https://www.amla.europa.eu/eba-and-amla-complete-handover-amlcft-mandates_en", "accessed": "2026-12-02"},
+    {"id": "fatf", "title": "FATF: Travel Rule laws spread, DeFi stays a gap", "date": "16 July 2026", "fact": "FATF's seventh targeted update finds 83 per cent of surveyed jurisdictions have passed Travel Rule legislation, up from 73 per cent in 2025. It names DeFi platforms as a possibly growing gap and says most identified on-chain illicit activity now involves stablecoins.", "meaning": "The report's Ethereum data runs from 2017 to 2024 and its labels come from Etherscan tags; a stablecoin-heavy mix of illicit flows is a reason to re-check label coverage before reusing the detectors.", "url": "https://www.fatf-gafi.org/en/news/targeted-updated-va-vasps-2026.html", "accessed": "2026-12-02"},
+    {"id": "bybit", "title": "Bybit: about 1.5 billion USD stolen", "date": "21 February 2025", "fact": "The FBI attributes the theft of about 1.5 billion USD in virtual assets from the exchange Bybit, on or about 21 February 2025, to North Korea (TraderTraitor), and asks exchanges, bridges, DeFi services and blockchain analytics firms to block transactions with or derived from the laundering addresses.", "meaning": "The largest loss came from compromising an exchange, not from any of the report's five fraud types, and the follow-up work is tracing laundering wallets. That is the suspicious-wallet type, where the report notes a DP-trained classifier is the unmeasured case.", "url": "https://www.ic3.gov/PSA/2025/PSA250226", "accessed": "2026-12-02"},
+    {"id": "nist", "title": "NIST SP 800-226 is final", "date": "March 2025", "fact": "NIST published SP 800-226, Guidelines for Evaluating Differential Privacy Guarantees, in March 2025. It sets out a differential privacy pyramid of factors and a set of privacy hazards: common pitfalls when the mathematics is put into practice.", "meaning": "The report leans on it to argue that a declared epsilon is not evidence. Its one-run audit (Table 16) and its unmet control C4, feature bounds taken from the data, are the parts a reviewer would check against this guidance.", "url": "https://csrc.nist.gov/pubs/sp/800/226/final", "accessed": "2026-12-02"}
+  ]
+}
