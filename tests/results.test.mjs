@@ -163,12 +163,13 @@ test('summary.json and the page match the data', () => {
   const m = r.mechanism_comparison, cost = Object.values(r.privacy_cost_pct_eps10.rows);
   const span = (k) => `${Math.min(...cost.map((c) => c[k])).toFixed(1)}–${Math.max(...cost.map((c) => c[k])).toFixed(1)}%`;
   for (const s of [`<dt>${m.booster_higher_pct}%</dt>`, `of ${m.matched_pairs} matched cells`, `<dt>${span('booster_natural')}</dt>`, `against ${span('forest_natural')}`, `<dt>${r.grid.stated_total.toLocaleString('en-GB')}</dt>`, `<dt>${r.budget_change_natural.forest.bccc_random}</dt>`]) assert.ok(html.includes(s), s);
-  assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+href="https?:/i, 'no external scripts or stylesheets');
+  assert.doesNotMatch(html, /<script[^>]+src="https?:|<link[^>]+href="https?:/i, 'no external scripts or stylesheets');
 });
 
 test('no private identifiers or excluded framing in the published files', () => {
   // Stored as hashes so the identifiers themselves never appear in the repository.
-  const banned = new Set(['a5724af3c3b1895e', 'fae13bde9adde37c', 'dacb204492f67744', 'c74a66242143ede0', 'b1dd60e60f5f05b3']);
+  // The dissertation label (degree, institution) is shown by choice; the other identifiers stay banned.
+  const banned = new Set(['a5724af3c3b1895e', 'fae13bde9adde37c']);
   const h = (w) => createHash('sha256').update(w).digest('hex').slice(0, 16);
   for (const p of ['data/results.json', 'results/summary.json', 'docs/index.html', 'README.md', 'LICENSE']) {
     const text = read(p);
@@ -176,4 +177,57 @@ test('no private identifiers or excluded framing in the published files', () => 
     assert.deepEqual(hits, [], p);
     assert.doesNotMatch(text, /@[\w.-]+\.ac\.uk/i, p);
   }
+});
+
+// ---------------------------------------------------------------- re-run
+import { rerunChecks, embedRerun } from '../scripts/build.mjs';
+
+const x = JSON.parse(read('results/rerun/summary.json'));
+const gridCsv = read('results/rerun/grid.csv').trim().split('\n');
+
+test('the re-run grid has the same 216 configurations per arm as the dissertation', () => {
+  const head = gridCsv[0].split(',');
+  const rows = gridCsv.slice(1).map((l) => Object.fromEntries(l.split(',').map((v, i) => [head[i], v])));
+  assert.equal(rows.length, r.grid.stated_per_arm);
+  assert.equal(x.configurations, r.grid.stated_per_arm);
+  const priv = rows.filter((row) => row.mechanism === 'booster' || row.mechanism === 'forest');
+  assert.equal(priv.length, r.grid.private_mechanisms * r.grid.epsilons.length * r.grid.balances.length * r.grid.seeds);
+  assert.equal(x.grid.matched.pairs, r.grid.epsilons.length * r.grid.balances.length * r.grid.seeds);
+  for (const row of rows) {
+    const lift = Number(row.lift), pr = Number(row.pr_auc);
+    assert.ok(pr > 0 && pr <= 1, 'PR-AUC in range');
+    assert.ok(Math.abs(lift - pr / x.grid.chance_pr_auc) < 0.01, 'lift is PR-AUC over chance');
+  }
+});
+
+test('the re-run uses the dissertation dataset, by count and hash', () => {
+  const prep = JSON.parse(read('results/rerun/preparation.json'));
+  const d = Object.fromEntries(r.datasets.map((v) => [v.id, v]));
+  assert.equal(prep.rows, d.farrugia.rows);
+  assert.equal(prep.fraud, d.farrugia.fraud);
+  assert.equal(x.dataset.sha256, 'e596d409269b7feb3b386331396e2ee7e5f0353365746a8d047cefe4085b1b52');
+  // 38 kept features give the dissertation's chance overlap of 15 x 15 / 38 = 5.92
+  assert.equal(+(15 * 15 / prep.kept_columns).toFixed(2), r.explanation_overlap.rows.farrugia_random.chance);
+});
+
+test('the page shows the current re-run comparison', () => {
+  const html = read('docs/index.html');
+  assert.equal(embedRerun(html, r, x), html, 'docs/index.html re-run block is stale: run node scripts/build.mjs');
+  const checks = rerunChecks(r, x);
+  assert.ok(html.includes(`id="rr-agree">${checks.filter((c) => c.agrees).length} of ${checks.length}<`));
+  // the opening re-run numbers are static text
+  const g = x.grid;
+  assert.ok(html.includes(`${g.lift_by_balance_eps10.booster.natural.mean.toFixed(2)} <span class="vs">vs ${r.lift_eps10.rows.farrugia_random.booster_natural.toFixed(2)}`));
+  assert.ok(html.includes(`${g.privacy_cost_pct_eps10.booster_natural.toFixed(1)}% <span class="vs">vs ${r.privacy_cost_pct_eps10.rows.farrugia_random.booster_natural.toFixed(1)}%`));
+});
+
+test('the lab data matches the prepared dataset', () => {
+  const lab = JSON.parse(read('docs/lab/farrugia.json'));
+  const prep = JSON.parse(read('results/rerun/preparation.json'));
+  assert.equal(lab.rows, prep.rows);
+  assert.equal(lab.features.length, prep.kept_columns);
+  const y = Buffer.from(lab.y, 'base64');
+  assert.equal(y.length, lab.rows);
+  assert.equal(y.reduce((a, v) => a + v, 0), prep.fraud);
+  assert.equal(Buffer.from(lab.X, 'base64').length, lab.rows * lab.features.length);
 });
