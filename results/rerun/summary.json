@@ -1,0 +1,342 @@
+{
+  "grid": {
+    "matched": {
+      "pairs": 90,
+      "booster_higher": 88,
+      "booster_higher_pct": 97.8,
+      "median_advantage": 1.521,
+      "bootstrap_ci95": [
+        1.167,
+        1.859
+      ],
+      "wilcoxon_p": 2.358513121489771e-16
+    },
+    "dials": {
+      "booster": {
+        "variance_ratio_balance_to_budget": 0.5,
+        "budget": {
+          "H": 50.625,
+          "p": 2.6729026480813614e-10,
+          "epsilon_sq": 0.549
+        },
+        "balance": {
+          "H": 26.723,
+          "p": 6.456828860120071e-05,
+          "epsilon_sq": 0.259
+        }
+      },
+      "forest": {
+        "variance_ratio_balance_to_budget": 4278.14,
+        "budget": {
+          "H": 0.452,
+          "p": 0.9779754902759155,
+          "epsilon_sq": -0.042
+        },
+        "balance": {
+          "H": 51.871,
+          "p": 5.73465050942078e-10,
+          "epsilon_sq": 0.558
+        }
+      }
+    },
+    "lift_by_epsilon_natural": {
+      "booster": {
+        "0.5": {
+          "mean": 2.09,
+          "min": 1.956,
+          "max": 2.291
+        },
+        "1.0": {
+          "mean": 2.911,
+          "min": 2.736,
+          "max": 3.232
+        },
+        "3.0": {
+          "mean": 3.631,
+          "min": 3.246,
+          "max": 4.048
+        },
+        "5.0": {
+          "mean": 3.74,
+          "min": 3.512,
+          "max": 3.911
+        },
+        "10.0": {
+          "mean": 4.148,
+          "min": 4.096,
+          "max": 4.2
+        }
+      },
+      "forest": {
+        "0.5": {
+          "mean": 1.339,
+          "min": 0.996,
+          "max": 1.569
+        },
+        "1.0": {
+          "mean": 1.379,
+          "min": 1.001,
+          "max": 1.598
+        },
+        "3.0": {
+          "mean": 1.361,
+          "min": 1.002,
+          "max": 1.6
+        },
+        "5.0": {
+          "mean": 1.361,
+          "min": 1.002,
+          "max": 1.6
+        },
+        "10.0": {
+          "mean": 1.361,
+          "min": 1.001,
+          "max": 1.6
+        }
+      }
+    },
+    "lift_by_balance_eps10": {
+      "booster": {
+        "0.02": {
+          "mean": 2.856,
+          "min": 2.687,
+          "max": 2.952
+        },
+        "0.05": {
+          "mean": 3.457,
+          "min": 3.395,
+          "max": 3.532
+        },
+        "0.1": {
+          "mean": 3.634,
+          "min": 3.332,
+          "max": 3.926
+        },
+        "0.2": {
+          "mean": 3.987,
+          "min": 3.965,
+          "max": 4.015
+        },
+        "0.5": {
+          "mean": 3.937,
+          "min": 3.805,
+          "max": 4.107
+        },
+        "natural": {
+          "mean": 4.148,
+          "min": 4.096,
+          "max": 4.2
+        }
+      },
+      "forest": {
+        "0.02": {
+          "mean": 1.007,
+          "min": 1.002,
+          "max": 1.014
+        },
+        "0.05": {
+          "mean": 0.999,
+          "min": 0.998,
+          "max": 1.001
+        },
+        "0.1": {
+          "mean": 1.119,
+          "min": 1.004,
+          "max": 1.296
+        },
+        "0.2": {
+          "mean": 1.376,
+          "min": 0.998,
+          "max": 1.647
+        },
+        "0.5": {
+          "mean": 1.829,
+          "min": 1.714,
+          "max": 1.91
+        },
+        "natural": {
+          "mean": 1.361,
+          "min": 1.001,
+          "max": 1.6
+        }
+      }
+    },
+    "controls": {
+      "booster_np": {
+        "0.02": {
+          "mean": 4.361,
+          "min": 4.346,
+          "max": 4.369
+        },
+        "0.05": {
+          "mean": 4.405,
+          "min": 4.394,
+          "max": 4.413
+        },
+        "0.1": {
+          "mean": 4.433,
+          "min": 4.428,
+          "max": 4.438
+        },
+        "0.2": {
+          "mean": 4.444,
+          "min": 4.441,
+          "max": 4.447
+        },
+        "0.5": {
+          "mean": 4.423,
+          "min": 4.414,
+          "max": 4.439
+        },
+        "natural": {
+          "mean": 4.447,
+          "min": 4.447,
+          "max": 4.447
+        }
+      },
+      "forest_np": {
+        "0.02": {
+          "mean": 4.428,
+          "min": 4.419,
+          "max": 4.436
+        },
+        "0.05": {
+          "mean": 4.453,
+          "min": 4.45,
+          "max": 4.456
+        },
+        "0.1": {
+          "mean": 4.472,
+          "min": 4.47,
+          "max": 4.474
+        },
+        "0.2": {
+          "mean": 4.485,
+          "min": 4.483,
+          "max": 4.488
+        },
+        "0.5": {
+          "mean": 4.474,
+          "min": 4.471,
+          "max": 4.478
+        },
+        "natural": {
+          "mean": 4.483,
+          "min": 4.478,
+          "max": 4.486
+        }
+      }
+    },
+    "privacy_cost_pct_eps10": {
+      "booster_natural": 6.7,
+      "booster_parity": 11.0,
+      "forest_natural": 69.6,
+      "forest_parity": 59.1
+    },
+    "chance_pr_auc": 0.22147
+  },
+  "configurations": 216,
+  "explanation_overlap": {
+    "booster": {
+      "by_split_frequency": 8.67,
+      "by_permutation": 9.67,
+      "chance": 5.92
+    },
+    "forest": {
+      "by_split_frequency": 5.33,
+      "by_permutation": 6.67,
+      "chance": 5.92
+    }
+  },
+  "audit": [
+    {
+      "mechanism": "forest",
+      "epsilon": 0.5,
+      "correct": 280,
+      "guesses": 600,
+      "guess_accuracy": 0.4667,
+      "audited_epsilon_lower_bound": 0.0
+    },
+    {
+      "mechanism": "forest",
+      "epsilon": 1,
+      "correct": 279,
+      "guesses": 600,
+      "guess_accuracy": 0.465,
+      "audited_epsilon_lower_bound": 0.0
+    },
+    {
+      "mechanism": "forest",
+      "epsilon": 10,
+      "correct": 278,
+      "guesses": 600,
+      "guess_accuracy": 0.4633,
+      "audited_epsilon_lower_bound": 0.0
+    },
+    {
+      "mechanism": "booster",
+      "epsilon": 0.5,
+      "correct": 277,
+      "guesses": 600,
+      "guess_accuracy": 0.4617,
+      "audited_epsilon_lower_bound": 0.0
+    },
+    {
+      "mechanism": "booster",
+      "epsilon": 1,
+      "correct": 285,
+      "guesses": 600,
+      "guess_accuracy": 0.475,
+      "audited_epsilon_lower_bound": 0.0
+    },
+    {
+      "mechanism": "booster",
+      "epsilon": 10,
+      "correct": 297,
+      "guesses": 600,
+      "guess_accuracy": 0.495,
+      "audited_epsilon_lower_bound": 0.0
+    },
+    {
+      "mechanism": "forest_np",
+      "epsilon": null,
+      "correct": 354,
+      "guesses": 600,
+      "guess_accuracy": 0.59,
+      "audited_epsilon_lower_bound": 0.224
+    },
+    {
+      "mechanism": "booster_np",
+      "epsilon": null,
+      "correct": 288,
+      "guesses": 600,
+      "guess_accuracy": 0.48,
+      "audited_epsilon_lower_bound": 0.0
+    }
+  ],
+  "membership": {
+    "forest_np": {
+      "fraud": 0.1419,
+      "legit": 0.0981
+    },
+    "booster_np": {
+      "fraud": -0.0303,
+      "legit": 0.0164
+    },
+    "forest_eps10": {
+      "fraud": 0.0033,
+      "legit": 0.0006
+    },
+    "booster_eps10": {
+      "fraud": 0.0074,
+      "legit": 0.0004
+    },
+    "blind_baseline_auc": 0.4999
+  },
+  "dataset": {
+    "file": "Account_Stats/Complete_large.csv",
+    "sha256": "e596d409269b7feb3b386331396e2ee7e5f0353365746a8d047cefe4085b1b52",
+    "source": "https://github.com/sfarrugia15/Ethereum_Fraud_Detection",
+    "commit": "7c71cb8d103e94e8d441463803b96a4b80de0f96"
+  }
+}

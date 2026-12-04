@@ -3,8 +3,8 @@
     "author": "Ashutosh Pal Singh",
     "year": 2026,
     "title": "Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures",
-    "type": "Research report",
-    "note": "Every value below is transcribed by hand from the report's tables and text. Table and section numbers refer to the report. Nothing was re-run."
+    "type": "MSc dissertation, University of Warwick",
+    "note": "Every value below is transcribed by hand from the report's tables and text. Table and section numbers refer to the report. The Farrugia arm is also re-run from scratch; see results/rerun/."
   },
   "grid": {
     "epsilons": [0.5, 1, 3, 5, 10],

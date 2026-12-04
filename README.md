@@ -1,12 +1,16 @@
 # DeFi Fraud Detection with Differential Privacy
 
+**MSc dissertation · University of Warwick · 2026**
+
 [![tests](https://github.com/itsashutoshpsingh/defi-fraud-detection-differential-privacy/actions/workflows/ci.yml/badge.svg)](https://github.com/itsashutoshpsingh/defi-fraud-detection-differential-privacy/actions/workflows/ci.yml)
 
 **Across 1,296 configurations on public Ethereum and Bitcoin fraud data, the setting that decides whether a differentially private detector works depends on the mechanism: the private gradient booster beat the private random forest in 94.8% of 540 matched cells, and at ε 10 it lost 1.6% to 24.5% of non-private performance where the forest lost 62.0% to 91.5%.**
 
 **Live page:** https://itsashutoshpsingh.github.io/portfolio/live/defi-fraud-detection-differential-privacy/
 
-![Animated walkthrough of the live page](media/demo.webp)
+**New in December 2026:** one arm [re-run from scratch](#re-run-december-2026) with new code on the original data (16 of 17 checks agree), a [lab](#try-it-in-the-browser) that trains both private learners in the browser on 9,841 real Ethereum accounts, and [eight papers](#new-research-since-submission) from 2025 and 2026 read against the findings.
+
+![The in-browser lab: a private booster trained at ε 1 on the real accounts, with its precision-recall curve against the same model without privacy](media/lab.png)
 
 ## How it works
 
@@ -16,12 +20,17 @@
 
 <p><img src="media/desktop.png" alt="Desktop view: the opening finding and headline numbers" width="70%"> <img src="media/phone.png" alt="Phone view of the opening" width="24%"></p>
 
-This repository presents the results of my research report *Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures* (Ashutosh Pal Singh, 2026). It holds:
+![The re-run section: dissertation values against the December 2026 re-run](media/rerun.png)
 
-- `docs/index.html`: a single static page, read like a paper: the finding, the problem, an animated method diagram, a trade-off explorer and nine results charts, the LINDDUN threat model, what it means for a compliance team, limits, corrections to the written report, a sourced 2026 update and how to cite. Light and dark themes. No libraries, no CDNs.
+This repository presents my MSc dissertation *Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures* (Ashutosh Pal Singh, University of Warwick, 2026). It holds:
+
+- `docs/index.html`: a single static page, read like a paper: the three research questions and their answers, the finding, the problem, an animated method diagram, a trade-off explorer and nine results charts, the LINDDUN threat model, what it means for a compliance team, limits, corrections to the written report, a sourced 2026 update and how to cite. Light and dark themes. No libraries, no CDNs.
 - `data/results.json`: every table the page draws from, transcribed from the report.
 - `results/summary.json`: headline and metrics, generated from the data.
-- `tests/`: checks that the grid adds up to 1,296, that values sit in range, that every figure-read value agrees with Table 11 and Section 5.2, and that the summary and page match the data.
+- `repro/`: the December 2026 re-run of the Farrugia arm: data fetch with hash check, both private learners, the 216-run grid, the audit and the membership check (Python). See [`repro/README.md`](repro/README.md).
+- `results/rerun/`: its outputs: every run in `grid.csv`, the tests and comparisons in `summary.json`, and what screening dropped in `preparation.json`.
+- `docs/lab/`: the in-browser lab: both learners in plain JavaScript (`lab-core.mjs`), run in a Web Worker, on the prepared and binned Farrugia data (`farrugia.json`).
+- `tests/`: checks that the grid adds up to 1,296, that values sit in range, that every figure-read value agrees with Table 11 and Section 5.2, and that the summary and page match the data, that the re-run has the same 216 configurations on the same dataset, and that the lab reproduces the re-run's shape.
 - `media/`: the walkthrough animation, the method diagram (`flow.svg`) and screenshots.
 
 Lift below is PR-AUC divided by the fraud rate, so 1 is chance and anything at or below 1.30 means nothing was learned.
@@ -90,9 +99,38 @@ The report names the resulting decision procedure PENGUIN: screen the data, cali
 
 The answer to RQ3 is "partly": detection and privacy can be met together, but justification cannot on this evidence, which is the new threat T7.
 
+## Re-run, December 2026
+
+The Farrugia arm was rebuilt end to end with new code written from the method chapter (`repro/`), on the original authors' file fetched at a pinned commit and checked by SHA-256. All 216 configurations, the audit, the membership check and the explanation overlap were run.
+
+| Check (Farrugia arm) | Dissertation | Re-run |
+|---|---|---|
+| Booster lift, ε 10, natural / parity | 4.14 / 4.02 | 4.15 / 3.94 |
+| Forest lift, ε 10, natural / parity | 1.17 / 1.96 | 1.36 (seeds 1.00 to 1.60) / 1.83 |
+| Privacy cost at ε 10, booster natural / parity | 6.9% / 9.4% | 6.7% / 11.0% |
+| Privacy cost at ε 10, forest natural / parity | 73.6% / 55.7% | 69.6% / 59.1% |
+| Budget significant: booster / forest | yes (ε² 0.86) / no (p 0.759) | yes (ε² 0.55) / no (p 0.978) |
+| Balance significant: forest / booster | yes / no (p 0.274) | yes / **yes (p 6.5 × 10⁻⁵)** |
+| Booster wins matched cells | 94.8% of 540 (all arms) | 97.8% of 90 (this arm) |
+| Top-15 overlap, booster (split / permutation), chance | 9.00 / 9.33, 5.92 | 8.67 / 9.67, 5.92 |
+| Highest audited ε, private; non-private forest | 0.014; 0.244 (pooled) | 0.000; 0.224 |
+| Blind baseline; non-private forest advantage fraud / legit | 0.5195; 0.134 / 0.106 | 0.4999; 0.142 / 0.098 |
+
+16 of 17 checks agree (the page lists all 17 and the rule for each). The one that differs is booster balance. Farrugia is 22.1% fraud, so the 20, 10, 5 and 2% balances need fraud rows dropped. The dissertation's Figure 8 reads identical lifts at those four balances and the natural rate for both learners, which is what an unchanged training set would give; the re-run drops the rows and the booster falls to lift 2.86 at 2%.
+
+The re-run also found that the source file's `Index` column correlates with the label at −0.316 (all legitimate accounts come first, each block numbered from 1), that 25 legitimate addresses appear twice, and that seven ERC-20 columns are empty for every account. The same 38 features survive screening, which is why the chance overlap matches exactly.
+
+## Try it in the browser
+
+The live page's lab trains the private booster or the private forest on the real accounts in a Web Worker, in well under a second: pick ε from 0.1 to 20, a training balance and a seed, and it reports lift, the cost against the same learner without privacy, a precision-recall curve and how many of the 15 most-used features survive. Two further views show the exponential mechanism's choice at the root split as ε changes, and a 24-model sweep against the Python re-run. Features are binned into 32 levels, so lifts differ from the Python re-run by a few hundredths.
+
+## New research since submission
+
+Eight papers read against the findings, each linked on the page: one-run audit limits and improvements (Keinan, Shenfeld and Ligett; Xiang et al.; Agrawal et al.), Ethereum phishing evaluation pitfalls (Alghuried and Mohaisen, NDSS 2026) and random-split-only reporting (Tran et al.), the temporal drop on Elliptic (Khaleghpour and McKinney: ROC-AUC 0.977 on validation, 0.853 on the later test period), temporal graph detection (PhishEye, CCS 2026), and the cost of DP-SGD in federated payment fraud (Roth et al.: F1 0.920 without privacy, 0.879 at ε 10).
+
 ## Limits
 
-- **No code is shipped and nothing was re-run.** This repository is built from the report: every number is transcribed from its tables and text. The experiment pipeline is not included.
+- **Only one arm is re-run.** The results section is transcribed from the dissertation's tables and text. The Farrugia arm is re-run with new code (above); the other five arms are not: BCCC-DeFiFraudTrans-2025, Elliptic and Elliptic2 were not fetched for this re-run.
 - Lift at ε 1, 3 and 5, and at the 2, 5, 10 and 20 per cent balances, appears in the report only as plots (Figures 7 and 8). Those values are read from the figure images and labelled as such; see *Values read from figures* below.
 - Labels on the primary dataset are Etherscan tags, a proxy for fraud rather than fraud itself.
 - The booster is a reimplementation; feature bounds were derived from training data, which spends budget the reported ε does not count.
@@ -142,11 +180,13 @@ node scripts/build.mjs   # regenerate results/summary.json and the data embedded
 node --test              # Node 22, no dependencies
 ```
 
+To re-run the experiments themselves, see [`repro/README.md`](repro/README.md).
+
 ## How to cite
 
 ```
 Pal Singh, A. (2026) Fraud Detection in Decentralised Finance: Privacy-Aware
-Analytics and Security Measures. Research report.
+Analytics and Security Measures. MSc dissertation. University of Warwick.
 https://itsashutoshpsingh.github.io/portfolio/live/defi-fraud-detection-differential-privacy/
 ```
 

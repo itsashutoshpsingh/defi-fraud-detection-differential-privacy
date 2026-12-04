@@ -3,3 +3,6 @@ node_modules/
 *.log
 *.pdf
 screenshots/
+
+data/raw/
+__pycache__/

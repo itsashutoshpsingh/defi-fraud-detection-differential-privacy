@@ -1,0 +1,35 @@
+{
+  "start_columns": 49,
+  "dropped_identifier_or_row_index": {
+    "Index": -0.3163,
+    "Address": 0.72
+  },
+  "dropped_text": [
+    "ERC20 most sent token type",
+    "ERC20_most_rec_token_type"
+  ],
+  "dropped_constant": [
+    "ERC20 avg time between sent tnx",
+    "ERC20 avg time between rec tnx",
+    "ERC20 avg time between rec 2 tnx",
+    "ERC20 avg time between contract tnx",
+    "ERC20 min val sent contract",
+    "ERC20 max val sent contract",
+    "ERC20 avg val sent contract"
+  ],
+  "proxy_signature_1": [],
+  "proxy_signature_2": [],
+  "max_abs_corr_with_label": {
+    "column": "Time Diff between first and last (Mins)",
+    "r": 0.2694
+  },
+  "kept_columns": 38,
+  "rows": 9841,
+  "fraud": 2179,
+  "duplicate_addresses_in_source": 25,
+  "signed_log1p_columns": 32,
+  "largest_raw_value": 1000020000000.0,
+  "test_rows": 2953,
+  "test_fraud": 654,
+  "chance_pr_auc": 0.22147
+}
