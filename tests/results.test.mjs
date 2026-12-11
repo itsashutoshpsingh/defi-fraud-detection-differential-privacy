@@ -161,7 +161,7 @@ test('summary.json and the page match the data', () => {
   assert.doesNotMatch(html, /https?:\/\/(cdn|unpkg|fonts\.googleapis)/i, 'no CDNs');
   // the opening numbers are static text, so they must match the tables
   const m = r.mechanism_comparison, cost = Object.values(r.privacy_cost_pct_eps10.rows);
-  const span = (k) => `${Math.min(...cost.map((c) => c[k])).toFixed(1)}–${Math.max(...cost.map((c) => c[k])).toFixed(1)}%`;
+  const span = (k) => `${Math.min(...cost.map((c) => c[k])).toFixed(1)} to ${Math.max(...cost.map((c) => c[k])).toFixed(1)}%`;
   for (const s of [`<dt>${m.booster_higher_pct}%</dt>`, `of ${m.matched_pairs} matched cells`, `<dt>${span('booster_natural')}</dt>`, `against ${span('forest_natural')}`, `<dt>${r.grid.stated_total.toLocaleString('en-GB')}</dt>`, `<dt>${r.budget_change_natural.forest.bccc_random}</dt>`]) assert.ok(html.includes(s), s);
   assert.doesNotMatch(html, /<script[^>]+src="https?:|<link[^>]+href="https?:/i, 'no external scripts or stylesheets');
 });
