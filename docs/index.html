@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DeFi fraud detection under differential privacy · Ashutosh Pal Singh</title>
 <meta name="description" content="MSc dissertation by Ashutosh Pal Singh, University of Warwick (2026), re-run in December 2026 with an in-browser lab. On public Ethereum and Bitcoin fraud data, which setting decides whether a differentially private detector works depends on the mechanism. 1,296 configurations, a privacy audit, a LINDDUN threat model and an EU regulation map.">
+<link rel="canonical" href="https://itsashutoshpsingh.github.io/portfolio/live/defi-fraud-detection-differential-privacy/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DeFi fraud detection under differential privacy · Ashutosh Pal Singh">
+<meta property="og:description" content="MSc dissertation by Ashutosh Pal Singh, University of Warwick (2026), re-run in December 2026 with an in-browser lab. On public Ethereum and Bitcoin fraud data, which setting decides whether a differentially private detector works depends on the mechanism. 1,296 configurations, a privacy audit, a LINDDUN threat model and an EU regulation map.">
+<meta property="og:url" content="https://itsashutoshpsingh.github.io/portfolio/live/defi-fraud-detection-differential-privacy/">
+<meta property="og:image" content="https://itsashutoshpsingh.github.io/portfolio/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Ashutosh Pal Singh">
 <meta name="color-scheme" content="light dark">
 <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
@@ -368,7 +375,7 @@ svg.c .dash{stroke-dasharray:6 4}
     <dl class="heads">
       <div><dt>94.8%</dt><dd>of 540 matched cells won by the private booster over the private forest (Wilcoxon p = 2.9 × 10<sup>−84</sup>)</dd></div>
       <div><dt>0.001</dt><dd>change in the forest's lift when its budget rises twentyfold, ε 0.5 to 10, on five of six arms</dd></div>
-      <div><dt>1.6–24.5%</dt><dd>of non-private performance lost by the booster at ε 10, against 62.0–91.5% for the forest</dd></div>
+      <div><dt>1.6 to 24.5%</dt><dd>of non-private performance lost by the booster at ε 10, against 62.0 to 91.5% for the forest</dd></div>
       <div><dt>1,296</dt><dd>configurations on four public datasets across two chains, with none failing</dd></div>
     </dl>
     <p class="new"><span>New in December 2026:</span><a href="#rerun">one arm re-run from scratch</a><a href="#lab">train a private detector in your browser</a><a href="#research">eight papers since submission</a></p>
@@ -450,7 +457,7 @@ svg.c .dash{stroke-dasharray:6 4}
     <li><h3>Four datasets, two chains</h3>BCCC-DeFiFraudTrans-2025 is the primary set. Farrugia brings independent Ethereum labels; Elliptic brings Bitcoin and analyst labels; Elliptic2 brings structure only. A finding on one corpus cannot be told apart from a property of that corpus, so the controls are the point.</li>
     <li><h3>Leakage control</h3>A column called <code>flag</code> correlates with the target at 1.0000: it is the label, shipped as a feature, and it looks constant inside each per-class file. Every column is screened by two signatures, row-index columns are dropped, and one value reaching 1.23 × 10<sup>45</sup> is compressed rather than lost in float32.</li>
     <li><h3>Two split designs</h3>On the primary set, block order mixes time with a sampling artefact: one block decile is 59.01% fraud. No temporal cut gives comparable base rates, so a stratified random split is primary and the temporal split is reported beside it.</li>
-    <li><h3>The grid</h3>Budgets ε 0.5, 1, 3, 5 and 10; training balances natural, 50, 20, 10, 5 and 2 per cent; three seeds. Balance changes only by dropping rows, never by synthesis. Holding arm, budget, balance and seed fixed gives 540 booster–forest pairs.</li>
+    <li><h3>The grid</h3>Budgets ε 0.5, 1, 3, 5 and 10; training balances natural, 50, 20, 10, 5 and 2 per cent; three seeds. Balance changes only by dropping rows, never by synthesis. Holding arm, budget, balance and seed fixed gives 540 booster and forest pairs.</li>
     <li><h3>Utility as lift</h3>At 8.647% fraud, flagging nothing scores 91.353% accuracy, so accuracy is useless here. Lift is PR-AUC over the chance level: 1 is chance, and at or below 1.30 nothing was learned.</li>
     <li><h3>Audit, not declaration</h3>A declared ε says what a mechanism was configured to promise. A one-run canary audit measures what an attacker achieves, and a membership audit with a blind baseline says whether that measurement means anything.</li>
   </ol>
@@ -610,13 +617,13 @@ svg.c .dash{stroke-dasharray:6 4}
     <figure class="chart">
       <h3>Lift against the budget, natural balance</h3>
       <p class="take">Re-run means with the spread of three seeds, against the values read from the dissertation's Figure 7.</p>
-      <svg class="c" id="rr1" role="img" aria-labelledby="rr1t"><title id="rr1t">Re-run lift against the privacy budget for both mechanisms, with reported values</title></svg>
+      <svg class="c" id="rr1" role="img" aria-label="Re-run lift against the privacy budget for both mechanisms, with reported values"><title id="rr1t">Re-run lift against the privacy budget for both mechanisms, with reported values</title></svg>
       <ul class="key" id="rrkey1"></ul>
     </figure>
     <figure class="chart">
       <h3>Lift against training balance, ε 10</h3>
       <p class="take">Here the re-run and the dissertation part ways below the natural fraud rate. See the second note below.</p>
-      <svg class="c" id="rr2" role="img" aria-labelledby="rr2t"><title id="rr2t">Re-run lift against training balance at epsilon 10, with reported values</title></svg>
+      <svg class="c" id="rr2" role="img" aria-label="Re-run lift against training balance at epsilon 10, with reported values"><title id="rr2t">Re-run lift against training balance at epsilon 10, with reported values</title></svg>
       <ul class="key" id="rrkey2"></ul>
     </figure>
   </div>
@@ -672,14 +679,14 @@ svg.c .dash{stroke-dasharray:6 4}
       <div class="labread" aria-live="polite">
         <div class="now">
           <p class="k" id="lwhat">Press train to start</p>
-          <p class="v num" id="llift">–</p>
+          <p class="v num" id="llift">…</p>
           <p class="sub" id="lsub">Lift is PR-AUC over the fraud rate: 1 is chance, 4.5 is a near-perfect detector on this data.</p>
         </div>
         <dl>
-          <div><dt>Without privacy</dt><dd id="lbase">–</dd></div>
-          <div><dt>What privacy costs</dt><dd id="lcost">–</dd></div>
-          <div><dt>Training set</dt><dd id="lrows">–</dd></div>
-          <div><dt>Reasons kept</dt><dd id="lover">–</dd></div>
+          <div><dt>Without privacy</dt><dd id="lbase">…</dd></div>
+          <div><dt>What privacy costs</dt><dd id="lcost">…</dd></div>
+          <div><dt>Training set</dt><dd id="lrows">…</dd></div>
+          <div><dt>Reasons kept</dt><dd id="lover">…</dd></div>
         </dl>
       </div>
       <figure class="chart">
