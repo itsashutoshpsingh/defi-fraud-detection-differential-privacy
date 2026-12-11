@@ -659,7 +659,7 @@ svg.c .dash{stroke-dasharray:6 4}
         <label><input type="radio" name="lmech" value="booster" checked><span>DP booster</span></label>
         <label><input type="radio" name="lmech" value="forest"><span>DP forest</span></label></div></fieldset>
       <div class="epsbox">
-        <label class="lbl" for="leps">Privacy budget ε <output id="lepsv" class="num">1.0</output></label>
+        <div class="lbl"><label for="leps">Privacy budget ε</label> <output id="lepsv" class="num" for="leps">1.0</output></div>
         <input type="range" id="leps" min="-1" max="1.301" step="0.01" value="0" aria-describedby="lepsh">
       </div>
       <fieldset><legend>Training balance</legend><div class="seg" id="lbal">
