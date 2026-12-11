@@ -32,13 +32,13 @@
 --serif:Gelasio,Georgia,"Times New Roman",serif;--ui:Carlito,Calibri,"Segoe UI",Arial,sans-serif;--r:12px;
 --shadow:0 1px 2px rgba(16,36,31,.06),0 8px 24px -12px rgba(16,36,31,.18)}
 html[data-theme="dark"]{
---bg:linear-gradient(180deg,#0B1F1A 0%,#102A24 100%);--bg-solid:#0E251F;--surface:#12302A;--tint:#163A33;--line:#2E5A50;--grid:#1F463D;
---ink:#F4FAF8;--ink2:#CFE3DC;--ink3:#A6C4BB;
---accent:#9BE3B8;--green2:#7FD6A0;--teal:#6FD1C6;--burg:#F2A7C3;--amber:#E9B95A;--rose:#F59AB9;
+--bg:linear-gradient(165deg,#0F1513 0%,#121917 45%,#141C1E 100%);--bg-solid:#0F1513;--surface:#1A2220;--tint:#1F2826;--line:#34403D;--grid:#26302E;
+--ink:#F2F6F5;--ink2:#CBD5D2;--ink3:#9EAAA6;
+--accent:#9BE3B8;--green2:#7FD6A0;--teal:#6FD1C6;--burg:#F0B8CB;--amber:#F2C14E;--rose:#F49AB8;
 --grad:linear-gradient(135deg,#9BE3B8 0%,#8ADBB0 55%,#7ED3C8 100%);--on-grad:#0B1F1A;--grad-text:var(--grad);--t-text:#6FD1C6;
 --g1:#9BE3B8;--g2:#8ADBB0;--g3:#7ED3C8;
---band:linear-gradient(135deg,#0A211C 0%,#0F3A30 55%,#0C4440 100%);--band-ink:#F4FAF8;--band-ink2:#D4E6DF;--band-green:#9BE3B8;--band-cream:#F3E9D2;--band-line:rgba(244,250,248,.22);--blue:#8EC9E8;
---hl:#1C463C;--bad-bg:#3A2430;--sel:#2C6A55;--on-f:#0B1F1A;
+--band:linear-gradient(165deg,#0F1513 0%,#121917 45%,#141C1E 100%);--band-ink:#F2F6F5;--band-ink2:#CBD5D2;--band-green:#9BE3B8;--band-cream:#F3E9D2;--band-line:#34403D;--blue:#8EC9E8;
+--hl:#1F3A2E;--bad-bg:#3A2430;--sel:#2C6A55;--on-f:#0B1F1A;
 --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.6)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px;scrollbar-color:var(--ink3) var(--bg-solid);accent-color:var(--accent)}
@@ -356,6 +356,32 @@ svg.c .dash{stroke-dasharray:6 4}
  html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}
  #flow .pk{display:none}#flowtoggle{display:none}
 }
+
+.brief{max-width:1180px;margin:0 auto;padding:40px 24px 48px;font-family:var(--ui);color:var(--ink)}
+.brief__kicker{margin:0 0 14px;font:700 14px/1.4 var(--ui);color:var(--t-text)}
+.brief__title{margin:0 0 18px;max-width:24ch;font:700 clamp(34px,4.6vw,54px)/1.08 var(--serif);letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+.brief__lede{margin:0 0 32px;max-width:60ch;font:400 clamp(18px,1.7vw,21px)/1.55 var(--serif);color:var(--ink2);text-wrap:pretty}
+.brief__nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 32px;padding:0;list-style:none}
+.brief__nums>div{padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.brief__nums dt{margin:0 0 6px;font:700 32px/1.05 var(--ui);color:var(--ink);font-variant-numeric:tabular-nums}
+.brief__nums dd{margin:0;font:400 15px/1.45 var(--ui);color:var(--ink2)}
+.brief__rows{margin:0 0 24px;border-top:1px solid var(--line)}
+.brief__rows>div{display:grid;grid-template-columns:170px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.brief__rows dt{font:700 16px/1.55 var(--ui);color:var(--ink)}
+.brief__rows dd{margin:0;max-width:68ch;font:400 17px/1.6 var(--ui);color:var(--ink2)}
+.brief__tools{margin:0;font:400 15px/1.6 var(--ui);color:var(--ink3)}.brief__tools b{margin-right:8px;color:var(--ink2)}
+@media (max-width:640px){.brief{padding:24px 16px 36px}.brief__rows>div{grid-template-columns:1fr;gap:4px}}
+.keynum{display:flex;gap:16px;align-items:baseline;margin:8px 0 0;max-width:70ch}.keynum dt{font:700 1.6rem/1 var(--ui);color:var(--ink)}.keynum dd{margin:0;font:400 1rem/1.5 var(--ui);color:var(--ink2)}
+#details-h{margin-bottom:8px}
+details.more{margin:0;border-top:1px solid var(--line)}details.more:last-of-type{border-bottom:1px solid var(--line)}
+details.more>summary{display:flex;justify-content:space-between;align-items:center;gap:16px;list-style:none;padding:18px 0;min-height:44px;color:var(--ink)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary:hover{text-decoration:none}details.more>summary:hover h3{color:var(--accent)}
+details.more>summary h3{margin:0;font:700 1.2rem/1.35 var(--serif);color:inherit;transition:color .2s ease}
+details.more>summary::after{content:"";flex:none;width:12px;height:12px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s ease-out}
+details.more[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+details.more>.morebody{padding:4px 0 40px}
+@media (prefers-reduced-motion:reduce){details.more>summary::after{transition:none}}
 </style>
 </head>
 <body>
@@ -365,294 +391,36 @@ svg.c .dash{stroke-dasharray:6 4}
   <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.4 6.4 0 0 0 10.6 10.6z"/></svg>
 </button>
 
-<header class="band" id="top">
-  <div class="wrap">
-    <p class="label"><span>MSc dissertation</span><span>University of Warwick</span><span>2026</span></p>
-    <h1>Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures</h1>
-    <p class="by">By <b>Ashutosh Pal Singh</b></p>
-    <p class="finding">On public Ethereum and Bitcoin fraud data, the setting that decides whether a privately trained detector works <strong>depends on the privacy mechanism</strong>: class balance governs a private random forest, the privacy budget governs a private gradient booster, and the booster wins almost everywhere.</p>
-    <p class="finding2">Detection and privacy can be met together. <b>Justification cannot yet:</b> once trained under privacy, the forest's reasons for flagging a transaction no longer match the reasons of the same model trained without it.</p>
-    <dl class="heads">
-      <div><dt>94.8%</dt><dd>of 540 matched cells won by the private booster over the private forest (Wilcoxon p = 2.9 × 10<sup>−84</sup>)</dd></div>
-      <div><dt>0.001</dt><dd>change in the forest's lift when its budget rises twentyfold, ε 0.5 to 10, on five of six arms</dd></div>
-      <div><dt>1.6 to 24.5%</dt><dd>of non-private performance lost by the booster at ε 10, against 62.0 to 91.5% for the forest</dd></div>
-      <div><dt>1,296</dt><dd>configurations on four public datasets across two chains, with none failing</dd></div>
-    </dl>
-    <p class="new"><span>New in December 2026:</span><a href="#rerun">one arm re-run from scratch</a><a href="#lab">train a private detector in your browser</a><a href="#research">eight papers since submission</a></p>
-  </div>
+<header class="brief" id="top">
+  <p class="brief__kicker">MSc dissertation · University of Warwick · 2026</p>
+  <h1 class="brief__title">Fraud Detection in Decentralised Finance: Privacy-Aware Analytics and Security Measures</h1>
+  <p class="brief__lede">Can a fraud detector for cryptocurrency protect people's privacy and still catch fraud? I tested 1,296 set-ups on public Ethereum and Bitcoin data. Mostly yes, if you choose the right kind of model and tune the one setting that model depends on.</p>
+  <dl class="brief__nums">
+    <div><dt>94.8%</dt><dd>of 540 matched cells won by the private gradient booster over the private random forest</dd></div>
+    <div><dt>1.6 to 24.5%</dt><dd>of its accuracy the booster gives up for privacy at ε 10, against 62.0 to 91.5% for the forest</dd></div>
+    <div><dt>1,296</dt><dd>configurations on four public datasets across two blockchains, none failing</dd></div>
+  </dl>
+  <dl class="brief__rows">
+    <div><dt>The problem</dt><dd>Blockchains are public, so fraud is easy to see, but the same openness exposes the people behind the wallets. A firm has to detect fraud, protect privacy and explain its decisions, all at once.</dd></div>
+    <div><dt>What I did</dt><dd>I trained two privacy-protecting models, a random forest and a gradient booster, using differential privacy, across every mix of privacy strength and fraud share, three times each. Then I audited whether the privacy really held.</dd></div>
+    <div><dt>What it shows</dt><dd>The booster wins almost everywhere and keeps most of its accuracy. Each model depends on a different setting: the forest on how much fraud it sees in training, the booster on the privacy budget.</dd></div>
+    <div><dt>The catch</dt><dd>Once trained with privacy, a model's reasons for flagging a transaction stop matching its reasons without privacy, so its decisions are harder to justify to a regulator.</dd></div>
+  </dl>
+  <p class="brief__tools"><b>Tools</b>Python · NumPy · diffprivlib (differential privacy) · SHAP (model explanations) · LINDDUN (privacy threat modelling)</p>
 </header>
 
 <nav class="toc" aria-label="Sections">
   <ol>
-    <li><a href="#questions">Questions</a></li><li><a href="#problem">Problem</a></li><li><a href="#method">Method</a></li><li><a href="#findings">Results</a></li><li><a href="#rerun">Re-run</a></li><li><a href="#lab">Try it</a></li><li><a href="#threats">Threat model</a></li><li><a href="#practice">For compliance teams</a></li><li><a href="#limits">Limits</a></li><li><a href="#corrections">Corrections</a></li><li><a href="#research">New research</a></li><li><a href="#update">2026 update</a></li><li><a href="#cite">Cite</a></li>
+    <li><a href="#lab">Try it</a></li><li><a href="#findings">Results</a></li><li><a href="#details">Details</a></li><li><a href="#cite">Cite</a></li>
   </ol>
 </nav>
 
 <main id="main">
 <div class="wrap">
 
-<section id="questions" aria-labelledby="q-h">
-  <h2 id="q-h">Three questions, three answers</h2>
-  <p class="lede">The dissertation asks three research questions. Here is each one with the short answer and where the evidence sits on this page.</p>
-  <ol class="rqs">
-    <li>
-      <p class="rqn ui">RQ1 · Viability</p>
-      <h3>When does privately trained fraud detection work on public on-chain data?</h3>
-      <p>When the learner's binding parameter is set first. A private forest needs a calibrated class balance and barely notices the budget; a private booster needs budget and barely notices balance. At ε 10 the booster keeps 75 to 98 per cent of its non-private performance.</p>
-      <p class="rqa ui"><span class="tag t-mid">Answered: yes, conditionally</span> <a href="#findings">Results</a> · <a href="#rerun">Re-run</a> · <a href="#lab">Try it</a></p>
-    </li>
-    <li>
-      <p class="rqn ui">RQ2 · Evaluation design</p>
-      <h3>How far does a random split overstate performance against a time-ordered one?</h3>
-      <p>More than any model choice. The same booster scores lift 11.41 on a random split of the primary data and 1.82 on a temporal one. A 2026 temporal study on Elliptic finds the same shape: ROC-AUC 0.977 on validation, 0.853 on the later test period.</p>
-      <p class="rqa ui"><span class="tag t-mid">Answered: by a factor of six here</span> <a href="#split">The split</a> · <a href="#research">New research</a></p>
-    </li>
-    <li>
-      <p class="rqn ui">RQ3 · Regulation</p>
-      <h3>Can five DeFi fraud types be mapped to MiCA, Delegated Regulation 2025/885 and the GDPR as controls that can be checked?</h3>
-      <p>Partly. Detection and privacy can be met together; justification cannot yet, because a private model's reasons for flagging stop matching the non-private model's. Ten controls, three still at high residual risk.</p>
-      <p class="rqa ui"><span class="tag t-amb">Answered: partly</span> <a href="#threats">Threat model</a> · <a href="#practice">For compliance teams</a></p>
-    </li>
-  </ol>
-</section>
-
-<section id="problem" aria-labelledby="pr-h">
-  <h2 id="pr-h">A public ledger makes fraud easy to see and privacy hard to keep</h2>
-  <div class="two" style="margin-top:20px">
-    <div class="side">
-      <h3>Why detection is easy</h3>
-      <p class="prose">Every Ethereum and Bitcoin transaction is public, timestamped and permanent. Anyone can rebuild a wallet's history and turn it into features, and analysts and block explorers tag the wallets they believe are fraudulent.</p>
-      <ul class="ui">
-        <li><b>1,026,867 Ethereum transactions</b> from 9,374 wallets, 2017 to 2024, in the primary dataset alone.</li>
-        <li><b>139 usable features</b> per transaction after cleaning, from 171 released columns.</li>
-        <li>Labels come from Etherscan tags, which is also their weakness: the detector learns what was tagged, not fraud itself.</li>
-      </ul>
-    </div>
-    <div class="side">
-      <h3>Why privacy is hard</h3>
-      <p class="prose">Pseudonymous is not anonymous. The same openness that helps the detector exposes the people behind the wallets, and nothing on the ledger can be taken back.</p>
-      <ul class="ui">
-        <li><b>989,484 of 1,026,867 records</b> carry a unique feature vector, so aggregate features alone can single a person out (threat T2, measured).</li>
-        <li>Clustering heuristics link wallets to real-world actors (T1).</li>
-        <li>The ledger is immutable, so GDPR Article 17 erasure cannot be met at source (T3).</li>
-      </ul>
-    </div>
-  </div>
-
-  <h3 style="margin-top:40px;font-size:1.35rem">Three rules pull one detector three ways</h3>
-  <p class="prose muted ui">A crypto-asset firm in the EU answers to all three at once, and the literature often blurs them.</p>
-  <div class="pulls" id="pulls"></div>
-  <ul class="tens" id="tens"></ul>
-  <p class="dial">Differential privacy offers one dial for the privacy side: the budget ε, where smaller means a stronger guarantee. The report asks what turning that dial costs in detection, and whether it is even the dial that matters.</p>
-</section>
-
-<section id="method" aria-labelledby="me-h">
-  <h2 id="me-h">How it was tested</h2>
-  <p class="lede">Six dataset arms, two private learners, every combination of budget and class balance, three seeds each, and a non-private control at every balance. The test set is never resampled, so every number describes deployment at the natural fraud rate.</p>
-  <figure class="flowfig" id="flowfig">
-    <div class="flowbar"><p>Method, in the order it runs</p><button class="btn" type="button" id="flowtoggle" aria-pressed="false">Pause animation</button></div>
-    <svg id="flow" role="img" aria-labelledby="flow-t flow-d"><title id="flow-t">Method flow diagram</title><desc id="flow-d">Six stages in order. One: four public datasets on two chains. Two: leakage control, which removes the label shipped as a feature and screens for proxies, leaving 139 features on the primary dataset. Three: a stratified random split on four arms and a temporally ordered split on two, six arms in all. Four: the grid, 2 mechanisms times 5 budgets times 6 balances times 3 seeds, 180 private runs per arm, plus 36 non-private control runs, 216 per arm and 1,296 in total. Five: utility measured as lift, PR-AUC divided by the chance level, with 1.30 as the floor. Six: a privacy audit by one-run canary auditing and membership inference with a blind baseline.</desc></svg>
-  </figure>
-  <ol class="steps">
-    <li><h3>Four datasets, two chains</h3>BCCC-DeFiFraudTrans-2025 is the primary set. Farrugia brings independent Ethereum labels; Elliptic brings Bitcoin and analyst labels; Elliptic2 brings structure only. A finding on one corpus cannot be told apart from a property of that corpus, so the controls are the point.</li>
-    <li><h3>Leakage control</h3>A column called <code>flag</code> correlates with the target at 1.0000: it is the label, shipped as a feature, and it looks constant inside each per-class file. Every column is screened by two signatures, row-index columns are dropped, and one value reaching 1.23 × 10<sup>45</sup> is compressed rather than lost in float32.</li>
-    <li><h3>Two split designs</h3>On the primary set, block order mixes time with a sampling artefact: one block decile is 59.01% fraud. No temporal cut gives comparable base rates, so a stratified random split is primary and the temporal split is reported beside it.</li>
-    <li><h3>The grid</h3>Budgets ε 0.5, 1, 3, 5 and 10; training balances natural, 50, 20, 10, 5 and 2 per cent; three seeds. Balance changes only by dropping rows, never by synthesis. Holding arm, budget, balance and seed fixed gives 540 booster and forest pairs.</li>
-    <li><h3>Utility as lift</h3>At 8.647% fraud, flagging nothing scores 91.353% accuracy, so accuracy is useless here. Lift is PR-AUC over the chance level: 1 is chance, and at or below 1.30 nothing was learned.</li>
-    <li><h3>Audit, not declaration</h3>A declared ε says what a mechanism was configured to promise. A one-run canary audit measures what an attacker achieves, and a membership audit with a blind baseline says whether that measurement means anything.</li>
-  </ol>
-</section>
-
-<section id="findings" aria-labelledby="re-h">
-  <h2 id="re-h">What the 1,296 runs show</h2>
-  <p class="lede">Every value below comes from the dissertation's tables or text. Where a chart uses values the report only plots, they are marked as read from Figure 7 or 8, with their precision.</p>
-
-  <div class="part panel" id="explorer">
-    <h3 style="font-size:1.4rem">Explore any cell of the grid</h3>
-    <p class="take ui" style="color:var(--ink2);max-width:80ch">Pick a dataset arm, a mechanism, a budget and a training balance. The report covers the budget at the natural balance (Figure 7) and the balance at ε 10 (Figure 8); ε 10 at natural and at parity is tabulated (Table 11).</p>
-    <form class="ctl" id="ctl" onsubmit="return false">
-      <div><label class="lbl" for="arm">Dataset and split</label><select id="arm"></select></div>
-      <fieldset><legend>Mechanism</legend><div class="seg">
-        <label><input type="radio" name="mech" value="booster" checked><span>DP booster</span></label>
-        <label><input type="radio" name="mech" value="forest"><span>DP forest</span></label></div></fieldset>
-      <fieldset><legend>Privacy budget ε</legend><div class="seg" id="epsSeg"></div></fieldset>
-      <fieldset><legend>Training balance (fraud share)</legend><div class="seg" id="balSeg"></div></fieldset>
-    </form>
-    <div class="ex">
-      <div>
-        <figure class="chart">
-          <h3 id="a1h">Lift against the budget, natural balance</h3>
-          <svg class="c" id="a1" role="img" aria-labelledby="a1t a1d"><title id="a1t">Lift against the privacy budget at the natural balance</title><desc id="a1d"></desc></svg>
-          <figcaption id="a1c"></figcaption>
-        </figure>
-        <figure class="chart">
-          <h3>Lift against training balance, ε 10</h3>
-          <svg class="c" id="a2" role="img" aria-labelledby="a2t a2d"><title id="a2t">Lift against training class balance at epsilon 10</title><desc id="a2d"></desc></svg>
-          <figcaption id="a2c"></figcaption>
-        </figure>
-        <ul class="key">
-          <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="b ln" x1="0" y1="7" x2="18" y2="7"/><circle class="b" cx="9" cy="7" r="4.5"/></svg>DP gradient booster (circles)</li>
-          <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="f ln" x1="0" y1="7" x2="18" y2="7"/><rect class="f" x="4.5" y="2.5" width="9" height="9"/></svg>DP random forest (squares)</li>
-          <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="fl" x1="0" y1="7" x2="18" y2="7"/></svg>1.30 floor: nothing learned at or below</li>
-          <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle cx="9" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="2"/></svg>selected cell</li>
-        </ul>
-      </div>
-      <div class="read" id="read" aria-live="polite"></div>
-    </div>
-  </div>
-
-  <figure class="part chart" id="dials">
-    <h3>Each mechanism answers to the dial the other ignores</h3>
-    <p class="take">Every forest point sits right of 1, where class balance moves lift more than the budget; every booster point sits left of it, where the budget dominates. The tests agree: the budget is significant for the booster on <span id="kw1"></span>.</p>
-    <svg class="c" id="c-dial" role="img" aria-labelledby="dt dd"><title id="dt">Variance ratio of class balance to privacy budget, by arm and mechanism, log scale</title><desc id="dd"></desc></svg>
-    <ul class="key">
-      <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="b" cx="9" cy="7" r="5"/></svg>DP gradient booster</li>
-      <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="f" x="4" y="2" width="10" height="10"/></svg>DP random forest</li>
-    </ul>
-    <figcaption>Ratio of the variance in lift due to class balance over the variance due to the budget. Source: Table 12 (ratios) and Table 13 (Kruskal-Wallis tests, p &lt; 0.05).</figcaption>
-  </figure>
-
-  <div class="part grid2" id="versus">
-    <figure class="chart">
-      <h3>The booster beats the forest in 94.8% of matched cells</h3>
-      <p class="take" id="vs-take"></p>
-      <svg class="c" id="c-waffle" role="img" aria-labelledby="wt wd"><title id="wt">540 matched cells, booster higher or not</title><desc id="wd"></desc></svg>
-      <ul class="key">
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="b" x="3" y="1" width="12" height="12" rx="2"/></svg>booster higher</li>
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="f o" x="3.5" y="1.5" width="11" height="11" rx="2" stroke-width="2"/></svg>forest equal or higher</li>
-      </ul>
-      <figcaption>One square per matched cell (same arm, ε, balance and seed). The report gives the share, not the order of cells, so squares are sorted rather than placed. 94.8% of 540 is 512 cells. Source: Section 5.5.</figcaption>
-    </figure>
-    <figure class="chart">
-      <h3>At ε 10 the gap is 2.6 to 10.5 times in lift</h3>
-      <p class="take">At the natural balance the forest sits at chance on all three Elliptic arms, where the booster reaches lift 8.31 and 10.51.</p>
-      <svg class="c" id="c-dumb" role="img" aria-labelledby="mt md"><title id="mt">Lift at epsilon 10, natural balance, booster against forest by arm</title><desc id="md"></desc></svg>
-      <figcaption>Ratios are those stated in Section 5.5; lift values from Table 11.</figcaption>
-    </figure>
-  </div>
-
-  <figure class="part chart" id="cost">
-    <h3>Privacy costs the forest ten times what it costs the booster</h3>
-    <p class="take">At ε 10 the booster keeps at least three quarters of its non-private performance on every arm; the forest loses more than half on every arm and up to 91.5%.</p>
-    <svg class="c" id="c-cost" role="img" aria-labelledby="ct cd"><title id="ct">Percentage of non-private performance lost at epsilon 10, by arm</title><desc id="cd"></desc></svg>
-    <ul class="key">
-      <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect x="0" y="3" width="18" height="8" style="fill:url(#kgrad)"/><defs><linearGradient id="kgrad"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs></svg>Booster, natural balance</li>
-      <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="f" x="0" y="3" width="18" height="8"/></svg>Forest, natural balance</li>
-      <li><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M9 1.5 14.5 7 9 12.5 3.5 7z" fill="none" stroke="currentColor" stroke-width="2"/></svg>same mechanism at parity</li>
-    </ul>
-    <figcaption>Source: Table 14. The report has no row for elliptic2_random, where nothing was learned by any model.</figcaption>
-  </figure>
-
-  <div class="part grid2" id="split">
-    <figure class="chart">
-      <h3>The split moves the result more than any model choice</h3>
-      <p class="take">The same booster on the same data scores 11.41 on a random split and 1.82 on a temporal one. On Elliptic the temporal arm scores higher, because chance falls across time.</p>
-      <svg class="c" id="c-slope" role="img" aria-labelledby="st sd"><title id="st">Lift under a random and a temporal split</title><desc id="sd"></desc></svg>
-      <ul class="key">
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="b ln" x1="0" y1="7" x2="18" y2="7"/><circle class="b" cx="9" cy="7" r="4"/></svg>BCCC, DP booster</li>
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="np ln" x1="0" y1="7" x2="18" y2="7" stroke-dasharray="4 3"/><path class="np" d="M9 2.5 13.5 7 9 11.5 4.5 7z"/></svg>BCCC, non-private control</li>
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="tl ln" x1="0" y1="7" x2="18" y2="7" stroke-dasharray="1.5 3"/><circle class="tl o" cx="9" cy="7" r="4" stroke-width="2"/></svg>Elliptic, DP booster</li>
-      </ul>
-      <figcaption>Lift at ε 10, natural balance. Source: Section 5.7 and Table 11.</figcaption>
-    </figure>
-    <figure class="chart">
-      <h3>No temporal cut gives comparable fraud rates</h3>
-      <p class="take">At every cut the test set carries far more fraud than training, because fraud wallets cluster in one period. That is a sampling artefact, not drift.</p>
-      <svg class="c" id="c-cuts" role="img" aria-labelledby="kt kd"><title id="kt">Train and test fraud rate at five temporal cut points</title><desc id="kd"></desc></svg>
-      <ul class="key">
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="np o" cx="9" cy="7" r="4.5" stroke-width="2"/></svg>train fraud rate</li>
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="f" cx="9" cy="7" r="4.5"/></svg>test fraud rate</li>
-      </ul>
-      <figcaption>Primary dataset, full block range. The 70% cut matches the temporal arm's chance level of 0.27227 (see Corrections). Source: Table 8.</figcaption>
-    </figure>
-  </div>
-
-  <div class="part" id="audit">
-    <h3 style="font-size:1.4rem">The privacy audit: no leakage found, and a weak attack</h3>
-    <p class="take ui" style="max-width:80ch;color:var(--ink2)">Read naively, the audit says the guarantees hold comfortably. The control says otherwise: an unprotected model also audits near zero, so the attack is weak rather than the models proven safe. Membership audits are only meaningful where train and test cannot be told apart without the model.</p>
-    <div class="grid2" style="margin-top:18px">
-      <figure class="chart">
-        <h3>Highest audited ε: 0.014 for any private model</h3>
-        <p class="take">The unprotected forest, whose true ε is unbounded, audits at only 0.244.</p>
-        <svg class="c" id="c-aud" role="img" aria-labelledby="ut ud"><title id="ut">Audited epsilon by mechanism and declared epsilon</title><desc id="ud"></desc></svg>
-        <figcaption>One-run audit (Steinke, Nasr and Jagielski, 2023), six arms pooled, three seeds, 126 runs. Guess accuracy 0.5 means the attacker learned nothing. Source: Table 16.</figcaption>
-      </figure>
-      <figure class="chart">
-        <h3>Under a temporal split, the audit measures the calendar</h3>
-        <p class="take">A model that never sees the detector separates train from test at 0.9459 and 0.9983 on the temporal arms, so their membership results are invalid.</p>
-        <svg class="c" id="c-blind" role="img" aria-labelledby="bt bd"><title id="bt">Blind baseline AUC by arm</title><desc id="bd"></desc></svg>
-        <figcaption>Blind baseline: AUC of a model separating train from test records using features alone. Source: Table 17.</figcaption>
-      </figure>
-    </div>
-    <figure class="chart" style="margin-top:28px">
-      <h3>Where the audit is valid, privacy suppresses the leak the unprotected model shows</h3>
-      <p class="take">On the four random arms the non-private forest shows positive advantage in both classes, up to +0.181; no private model exceeds 0.049.</p>
-      <svg class="c" id="c-mem" role="img" aria-labelledby="mmt mmd"><title id="mmt">Membership advantage by arm</title><desc id="mmd"></desc></svg>
-      <ul class="key">
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><path class="np" d="M9 1.5 14.5 7 9 12.5 3.5 7z"/></svg>non-private forest, fraud class</li>
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><path class="np o" d="M9 2 14 7 9 12 4 7z" stroke-width="2"/></svg>non-private forest, legitimate class</li>
-        <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="b" cx="9" cy="7" r="4.5"/></svg>largest magnitude, any private model</li>
-      </ul>
-      <figcaption>Signed advantage = 2 × AUC − 1 within each class. Shaded rows are temporal arms, where the blind baseline makes the result invalid. Source: Table 17.</figcaption>
-    </figure>
-  </div>
-
-  <div class="part">
-    <h3>A non-result, reported</h3>
-    <p class="prose ui" style="color:var(--ink2)">Every elliptic2_random configuration sits between lift 1.00 and 1.13, below the 1.30 floor, the non-private controls included (1.05 and 1.09). Its ten features are structural only, because the node attributes sit in a 5.3 GB background file that was not loaded. The features are insufficient; the dataset is not shown to be undetectable.</p>
-  </div>
-</section>
-
-<section id="rerun" aria-labelledby="rr-h">
-  <h2 id="rr-h">Re-run from scratch, December 2026</h2>
-  <p class="lede">The numbers above are the dissertation's. To test them, one arm was rebuilt end to end with new code: the Farrugia Ethereum accounts, all 216 configurations, the audit, the membership check and the explanation overlap. The dataset is the original authors' file (9,841 accounts, 2,179 illicit, SHA-256 checked); the code is in <a href="https://github.com/itsashutoshpsingh/defi-fraud-detection-differential-privacy/tree/main/repro">the repository</a>.</p>
-  <div class="rrhead" id="rrhead">
-    <div><p class="v num" id="rr-agree">16 of 17</p><p class="k">checks agree with the dissertation; the one that differs is explained below</p></div>
-    <div><p class="v num">4.15 <span class="vs">vs 4.14</span></p><p class="k">booster lift at ε 10, re-run against reported</p></div>
-    <div><p class="v num">6.7% <span class="vs">vs 6.9%</span></p><p class="k">of non-private performance the booster gives up at ε 10</p></div>
-    <div><p class="v num">5.92 <span class="vs">= 5.92</span></p><p class="k">chance overlap of top-15 features: the same 38 features survive screening</p></div>
-  </div>
-
-  <div class="grid2 part">
-    <figure class="chart">
-      <h3>Lift against the budget, natural balance</h3>
-      <p class="take">Re-run means with the spread of three seeds, against the values read from the dissertation's Figure 7.</p>
-      <svg class="c" id="rr1" role="img" aria-label="Re-run lift against the privacy budget for both mechanisms, with reported values"><title id="rr1t">Re-run lift against the privacy budget for both mechanisms, with reported values</title></svg>
-      <ul class="key" id="rrkey1"></ul>
-    </figure>
-    <figure class="chart">
-      <h3>Lift against training balance, ε 10</h3>
-      <p class="take">Here the re-run and the dissertation part ways below the natural fraud rate. See the second note below.</p>
-      <svg class="c" id="rr2" role="img" aria-label="Re-run lift against training balance at epsilon 10, with reported values"><title id="rr2t">Re-run lift against training balance at epsilon 10, with reported values</title></svg>
-      <ul class="key" id="rrkey2"></ul>
-    </figure>
-  </div>
-
-  <div class="part">
-    <h3>Every check, side by side</h3>
-    <p class="take ui" style="color:var(--ink2);max-width:80ch">Reported values are the Farrugia row of each table unless marked pooled. A lift agrees when the dissertation's value sits inside the re-run's three-seed spread, give or take 0.15. Every other check agrees when the re-run gives the same answer to the question it tests: the same winner, the same significance verdict, privacy costing the booster under a quarter and the forest over half.</p>
-    <div class="tw"><table class="stack" id="rrtab">
-      <caption class="sr">Dissertation values against the December 2026 re-run, Farrugia arm</caption>
-      <thead><tr><th scope="col">Check</th><th scope="col">Dissertation</th><th scope="col">Re-run</th><th scope="col">Verdict</th></tr></thead>
-      <!--rerun-table--><tbody><tr><th scope="row">Booster lift, ε 10, natural</th><td data-l="Dissertation">4.14</td><td data-l="Re-run">4.15</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Booster lift, ε 10, parity</th><td data-l="Dissertation">4.02</td><td data-l="Re-run">3.94</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Forest lift, ε 10, natural</th><td data-l="Dissertation">1.17</td><td data-l="Re-run">1.36 (seeds 1.00 to 1.60)</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Forest lift, ε 10, parity</th><td data-l="Dissertation">1.96</td><td data-l="Re-run">1.83</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Booster privacy cost, ε 10, natural</th><td data-l="Dissertation">6.9%</td><td data-l="Re-run">6.7%</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Booster privacy cost, ε 10, parity</th><td data-l="Dissertation">9.4%</td><td data-l="Re-run">11.0%</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Forest privacy cost, ε 10, natural</th><td data-l="Dissertation">73.6%</td><td data-l="Re-run">69.6%</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Forest privacy cost, ε 10, parity</th><td data-l="Dissertation">55.7%</td><td data-l="Re-run">59.1%</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Budget, booster (Kruskal-Wallis)</th><td data-l="Dissertation">significant, ε² 0.86</td><td data-l="Re-run">significant, ε² 0.55</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Budget, forest</th><td data-l="Dissertation">not significant, p 0.759</td><td data-l="Re-run">not significant, p 0.978</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Balance, forest</th><td data-l="Dissertation">significant, ε² 0.39</td><td data-l="Re-run">significant, ε² 0.56</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Balance, booster</th><td data-l="Dissertation">not significant, p 0.274</td><td data-l="Re-run">significant, p 6.5 × 10<sup>−5</sup></td><td data-l="Verdict"><span class="tag t-amb">Differs</span></td></tr><tr><th scope="row">Variance ratio, balance to budget</th><td data-l="Dissertation">forest 2,207.9:1, booster 0.1:1</td><td data-l="Re-run">forest 4,278:1, booster 0.5:1</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Booster wins matched cells</th><td data-l="Dissertation">94.8% of 540 (all arms pooled)</td><td data-l="Re-run">97.8% of 90 (this arm)</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Top-15 features shared with non-private, booster (split / permutation)</th><td data-l="Dissertation">9.00 / 9.33, chance 5.92</td><td data-l="Re-run">8.67 / 9.67, chance 5.92</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Highest audited ε, any private model; non-private forest</th><td data-l="Dissertation">0.014; 0.244 (pooled)</td><td data-l="Re-run">0.000; 0.224</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Membership: blind baseline; non-private forest fraud / legit</th><td data-l="Dissertation">0.5195; 0.134 / 0.106</td><td data-l="Re-run">0.4999; 0.142 / 0.098</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr></tbody><!--/rerun-table-->
-    </table></div>
-  </div>
-
-  <div class="part">
-    <h3>What the re-run turned up that the dissertation does not say</h3>
-    <ol class="finds">
-      <li><b>The row index leaks the label.</b> The source file lists all 7,662 legitimate accounts first and the 2,179 illicit ones after, numbering each block from 1, so its <code>Index</code> column correlates with the fraud flag at −0.316. The dissertation drops row-index columns as a rule; this is the measured reason that rule matters on this dataset.</li>
-      <li><b>Balances below the natural rate may not have changed the training set.</b> Farrugia is 22.1% fraud, so reaching 20, 10, 5 or 2% means dropping fraud rows. Figure 8 reads the same booster lift, 4.139, at natural, 20, 10, 5 and 2%, and the same forest lift, 1.172, at all five; only parity moves. That pattern is what an unchanged training set would give. The re-run does drop fraud rows, and the booster falls to lift 2.86 at 2%. This is why balance is significant for the booster here (p 6.5 × 10<sup>−5</sup>) and not in the dissertation (p 0.274). It is the one check that disagrees.</li>
-      <li><b>25 legitimate addresses appear twice in the source file.</b> That is 50 of 9,841 rows; a pair split across train and test could inflate results slightly. Neither the dissertation nor the re-run removes them, and the effect on lift is too small to change any verdict here.</li>
-      <li><b>Seven ERC-20 columns are empty for every account.</b> They are constant and dropped, with two text columns and the address, leaving 38 features. 32 of the 38 are heavy-tailed enough for the signed log1p; the largest raw value is 1.0 × 10<sup>12</sup>.</li>
-    </ol>
-    <p class="ui muted" style="max-width:80ch">The re-run reimplements both learners from the method chapter, so it tests the method, not the original code. The private forest is diffprivlib 0.6.6; the booster follows Grislain and Gonzalvez (2021) with a noisy split sketch, the exponential mechanism on gain and Laplace leaves. Only the Farrugia arm was re-run; the other three datasets were not fetched for it.</p>
-  </div>
-</section>
-
 <section id="lab" aria-labelledby="lab-h">
   <h2 id="lab-h">Try it: train a private detector in your browser</h2>
-  <p class="lede">The same two learners, written in plain JavaScript, training on the real 9,841 Farrugia accounts in your browser. Pick a budget and a balance, press train, and see what privacy costs. Each run takes well under a second; nothing leaves your device.</p>
+  <p class="lede">The same two models, training on 9,841 real Ethereum accounts in your browser. Pick a privacy budget and press train; nothing leaves your device.</p>
   <div class="panel lab" id="labpanel">
     <form class="labctl" id="labctl" onsubmit="return false">
       <fieldset><legend>Mechanism</legend><div class="seg">
@@ -716,8 +484,262 @@ svg.c .dash{stroke-dasharray:6 4}
   </div>
 </section>
 
-<section id="threats" aria-labelledby="th-h">
-  <h2 id="th-h">Threat model: seven privacy threats, ten controls</h2>
+<section id="findings" aria-labelledby="re-h">
+  <h2 id="re-h">What the 1,296 runs show</h2>
+  <p class="lede">Three results carry the dissertation. Every value comes from its tables; the full set of charts is under Details.</p>
+  <dl class="keynum"><dt>0.001</dt><dd>change in the forest's lift when its privacy budget rises twentyfold, ε 0.5 to 10, on five of six arms: for the forest, the budget barely matters.</dd></dl>
+  <div class="part grid2" id="versus">
+    <figure class="chart">
+      <h3>The booster beats the forest in 94.8% of matched cells</h3>
+      <p class="take" id="vs-take"></p>
+      <svg class="c" id="c-waffle" role="img" aria-labelledby="wt wd"><title id="wt">540 matched cells, booster higher or not</title><desc id="wd"></desc></svg>
+      <ul class="key">
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="b" x="3" y="1" width="12" height="12" rx="2"/></svg>booster higher</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="f o" x="3.5" y="1.5" width="11" height="11" rx="2" stroke-width="2"/></svg>forest equal or higher</li>
+      </ul>
+      <figcaption>One square per matched cell (same arm, ε, balance and seed). The report gives the share, not the order of cells, so squares are sorted rather than placed. 94.8% of 540 is 512 cells. Source: Section 5.5.</figcaption>
+    </figure>
+    <figure class="chart">
+      <h3>At ε 10 the gap is 2.6 to 10.5 times in lift</h3>
+      <p class="take">At the natural balance the forest sits at chance on all three Elliptic arms, where the booster reaches lift 8.31 and 10.51.</p>
+      <svg class="c" id="c-dumb" role="img" aria-labelledby="mt md"><title id="mt">Lift at epsilon 10, natural balance, booster against forest by arm</title><desc id="md"></desc></svg>
+      <figcaption>Ratios are those stated in Section 5.5; lift values from Table 11.</figcaption>
+    </figure>
+  </div>
+
+    <figure class="part chart" id="cost">
+    <h3>Privacy costs the forest ten times what it costs the booster</h3>
+    <p class="take">At ε 10 the booster keeps at least three quarters of its non-private performance on every arm; the forest loses more than half on every arm and up to 91.5%.</p>
+    <svg class="c" id="c-cost" role="img" aria-labelledby="ct cd"><title id="ct">Percentage of non-private performance lost at epsilon 10, by arm</title><desc id="cd"></desc></svg>
+    <ul class="key">
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect x="0" y="3" width="18" height="8" style="fill:url(#kgrad)"/><defs><linearGradient id="kgrad"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs></svg>Booster, natural balance</li>
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="f" x="0" y="3" width="18" height="8"/></svg>Forest, natural balance</li>
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M9 1.5 14.5 7 9 12.5 3.5 7z" fill="none" stroke="currentColor" stroke-width="2"/></svg>same mechanism at parity</li>
+    </ul>
+    <figcaption>Source: Table 14. The report has no row for elliptic2_random, where nothing was learned by any model.</figcaption>
+  </figure>
+
+    <div class="part grid2" id="split">
+    <figure class="chart">
+      <h3>The split moves the result more than any model choice</h3>
+      <p class="take">The same booster on the same data scores 11.41 on a random split and 1.82 on a temporal one. On Elliptic the temporal arm scores higher, because chance falls across time.</p>
+      <svg class="c" id="c-slope" role="img" aria-labelledby="st sd"><title id="st">Lift under a random and a temporal split</title><desc id="sd"></desc></svg>
+      <ul class="key">
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="b ln" x1="0" y1="7" x2="18" y2="7"/><circle class="b" cx="9" cy="7" r="4"/></svg>BCCC, DP booster</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="np ln" x1="0" y1="7" x2="18" y2="7" stroke-dasharray="4 3"/><path class="np" d="M9 2.5 13.5 7 9 11.5 4.5 7z"/></svg>BCCC, non-private control</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="tl ln" x1="0" y1="7" x2="18" y2="7" stroke-dasharray="1.5 3"/><circle class="tl o" cx="9" cy="7" r="4" stroke-width="2"/></svg>Elliptic, DP booster</li>
+      </ul>
+      <figcaption>Lift at ε 10, natural balance. Source: Section 5.7 and Table 11.</figcaption>
+    </figure>
+    <figure class="chart">
+      <h3>No temporal cut gives comparable fraud rates</h3>
+      <p class="take">At every cut the test set carries far more fraud than training, because fraud wallets cluster in one period. That is a sampling artefact, not drift.</p>
+      <svg class="c" id="c-cuts" role="img" aria-labelledby="kt kd"><title id="kt">Train and test fraud rate at five temporal cut points</title><desc id="kd"></desc></svg>
+      <ul class="key">
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="np o" cx="9" cy="7" r="4.5" stroke-width="2"/></svg>train fraud rate</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="f" cx="9" cy="7" r="4.5"/></svg>test fraud rate</li>
+      </ul>
+      <figcaption>Primary dataset, full block range. The 70% cut matches the temporal arm's chance level of 0.27227 (see Corrections). Source: Table 8.</figcaption>
+    </figure>
+  </div>
+
+  </section>
+
+<section id="details" aria-labelledby="details-h">
+  <h2 id="details-h">Details</h2>
+  <p class="lede">For specialists: the method, every chart, the threat model, limits and new research.</p>
+<details class="more" id="questions"><summary><h3 id="q-h">The three research questions and their answers</h3></summary><div class="morebody">
+  <p class="lede">The dissertation asks three research questions. Here is each one with the short answer and where the evidence sits on this page.</p>
+  <ol class="rqs">
+    <li>
+      <p class="rqn ui">RQ1 · Viability</p>
+      <h3>When does privately trained fraud detection work on public on-chain data?</h3>
+      <p>When the learner's binding parameter is set first. A private forest needs a calibrated class balance and barely notices the budget; a private booster needs budget and barely notices balance. At ε 10 the booster keeps 75 to 98 per cent of its non-private performance.</p>
+      <p class="rqa ui"><span class="tag t-mid">Answered: yes, conditionally</span> <a href="#findings">Results</a> · <a href="#rerun">Re-run</a> · <a href="#lab">Try it</a></p>
+    </li>
+    <li>
+      <p class="rqn ui">RQ2 · Evaluation design</p>
+      <h3>How far does a random split overstate performance against a time-ordered one?</h3>
+      <p>More than any model choice. The same booster scores lift 11.41 on a random split of the primary data and 1.82 on a temporal one. A 2026 temporal study on Elliptic finds the same shape: ROC-AUC 0.977 on validation, 0.853 on the later test period.</p>
+      <p class="rqa ui"><span class="tag t-mid">Answered: by a factor of six here</span> <a href="#split">The split</a> · <a href="#research">New research</a></p>
+    </li>
+    <li>
+      <p class="rqn ui">RQ3 · Regulation</p>
+      <h3>Can five DeFi fraud types be mapped to MiCA, Delegated Regulation 2025/885 and the GDPR as controls that can be checked?</h3>
+      <p>Partly. Detection and privacy can be met together; justification cannot yet, because a private model's reasons for flagging stop matching the non-private model's. Ten controls, three still at high residual risk.</p>
+      <p class="rqa ui"><span class="tag t-amb">Answered: partly</span> <a href="#threats">Threat model</a> · <a href="#practice">For compliance teams</a></p>
+    </li>
+  </ol>
+</div></details>
+<details class="more" id="problem"><summary><h3 id="pr-h">Why detection is easy and privacy is hard</h3></summary><div class="morebody">
+  <div class="two" style="margin-top:20px">
+    <div class="side">
+      <h3>Why detection is easy</h3>
+      <p class="prose">Every Ethereum and Bitcoin transaction is public, timestamped and permanent. Anyone can rebuild a wallet's history and turn it into features, and analysts and block explorers tag the wallets they believe are fraudulent.</p>
+      <ul class="ui">
+        <li><b>1,026,867 Ethereum transactions</b> from 9,374 wallets, 2017 to 2024, in the primary dataset alone.</li>
+        <li><b>139 usable features</b> per transaction after cleaning, from 171 released columns.</li>
+        <li>Labels come from Etherscan tags, which is also their weakness: the detector learns what was tagged, not fraud itself.</li>
+      </ul>
+    </div>
+    <div class="side">
+      <h3>Why privacy is hard</h3>
+      <p class="prose">Pseudonymous is not anonymous. The same openness that helps the detector exposes the people behind the wallets, and nothing on the ledger can be taken back.</p>
+      <ul class="ui">
+        <li><b>989,484 of 1,026,867 records</b> carry a unique feature vector, so aggregate features alone can single a person out (threat T2, measured).</li>
+        <li>Clustering heuristics link wallets to real-world actors (T1).</li>
+        <li>The ledger is immutable, so GDPR Article 17 erasure cannot be met at source (T3).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:40px;font-size:1.35rem">Three rules pull one detector three ways</h3>
+  <p class="prose muted ui">A crypto-asset firm in the EU answers to all three at once, and the literature often blurs them.</p>
+  <div class="pulls" id="pulls"></div>
+  <ul class="tens" id="tens"></ul>
+  <p class="dial">Differential privacy offers one dial for the privacy side: the budget ε, where smaller means a stronger guarantee. The report asks what turning that dial costs in detection, and whether it is even the dial that matters.</p>
+</div></details>
+<details class="more" id="method"><summary><h3 id="me-h">How it was tested</h3></summary><div class="morebody">
+  <p class="lede">Six dataset arms, two private learners, every combination of budget and class balance, three seeds each, and a non-private control at every balance. The test set is never resampled, so every number describes deployment at the natural fraud rate.</p>
+  <figure class="flowfig" id="flowfig">
+    <div class="flowbar"><p>Method, in the order it runs</p><button class="btn" type="button" id="flowtoggle" aria-pressed="false">Pause animation</button></div>
+    <svg id="flow" role="img" aria-labelledby="flow-t flow-d"><title id="flow-t">Method flow diagram</title><desc id="flow-d">Six stages in order. One: four public datasets on two chains. Two: leakage control, which removes the label shipped as a feature and screens for proxies, leaving 139 features on the primary dataset. Three: a stratified random split on four arms and a temporally ordered split on two, six arms in all. Four: the grid, 2 mechanisms times 5 budgets times 6 balances times 3 seeds, 180 private runs per arm, plus 36 non-private control runs, 216 per arm and 1,296 in total. Five: utility measured as lift, PR-AUC divided by the chance level, with 1.30 as the floor. Six: a privacy audit by one-run canary auditing and membership inference with a blind baseline.</desc></svg>
+  </figure>
+  <ol class="steps">
+    <li><h3>Four datasets, two chains</h3>BCCC-DeFiFraudTrans-2025 is the primary set. Farrugia brings independent Ethereum labels; Elliptic brings Bitcoin and analyst labels; Elliptic2 brings structure only. A finding on one corpus cannot be told apart from a property of that corpus, so the controls are the point.</li>
+    <li><h3>Leakage control</h3>A column called <code>flag</code> correlates with the target at 1.0000: it is the label, shipped as a feature, and it looks constant inside each per-class file. Every column is screened by two signatures, row-index columns are dropped, and one value reaching 1.23 × 10<sup>45</sup> is compressed rather than lost in float32.</li>
+    <li><h3>Two split designs</h3>On the primary set, block order mixes time with a sampling artefact: one block decile is 59.01% fraud. No temporal cut gives comparable base rates, so a stratified random split is primary and the temporal split is reported beside it.</li>
+    <li><h3>The grid</h3>Budgets ε 0.5, 1, 3, 5 and 10; training balances natural, 50, 20, 10, 5 and 2 per cent; three seeds. Balance changes only by dropping rows, never by synthesis. Holding arm, budget, balance and seed fixed gives 540 booster and forest pairs.</li>
+    <li><h3>Utility as lift</h3>At 8.647% fraud, flagging nothing scores 91.353% accuracy, so accuracy is useless here. Lift is PR-AUC over the chance level: 1 is chance, and at or below 1.30 nothing was learned.</li>
+    <li><h3>Audit, not declaration</h3>A declared ε says what a mechanism was configured to promise. A one-run canary audit measures what an attacker achieves, and a membership audit with a blind baseline says whether that measurement means anything.</li>
+  </ol>
+</div></details>
+<details class="more" id="allresults"><summary><h3 id="allresults-h">Every result chart</h3></summary><div class="morebody"><div class="part panel" id="explorer">
+    <h3 style="font-size:1.4rem">Explore any cell of the grid</h3>
+    <p class="take ui" style="color:var(--ink2);max-width:80ch">Pick a dataset arm, a mechanism, a budget and a training balance. The report covers the budget at the natural balance (Figure 7) and the balance at ε 10 (Figure 8); ε 10 at natural and at parity is tabulated (Table 11).</p>
+    <form class="ctl" id="ctl" onsubmit="return false">
+      <div><label class="lbl" for="arm">Dataset and split</label><select id="arm"></select></div>
+      <fieldset><legend>Mechanism</legend><div class="seg">
+        <label><input type="radio" name="mech" value="booster" checked><span>DP booster</span></label>
+        <label><input type="radio" name="mech" value="forest"><span>DP forest</span></label></div></fieldset>
+      <fieldset><legend>Privacy budget ε</legend><div class="seg" id="epsSeg"></div></fieldset>
+      <fieldset><legend>Training balance (fraud share)</legend><div class="seg" id="balSeg"></div></fieldset>
+    </form>
+    <div class="ex">
+      <div>
+        <figure class="chart">
+          <h3 id="a1h">Lift against the budget, natural balance</h3>
+          <svg class="c" id="a1" role="img" aria-labelledby="a1t a1d"><title id="a1t">Lift against the privacy budget at the natural balance</title><desc id="a1d"></desc></svg>
+          <figcaption id="a1c"></figcaption>
+        </figure>
+        <figure class="chart">
+          <h3>Lift against training balance, ε 10</h3>
+          <svg class="c" id="a2" role="img" aria-labelledby="a2t a2d"><title id="a2t">Lift against training class balance at epsilon 10</title><desc id="a2d"></desc></svg>
+          <figcaption id="a2c"></figcaption>
+        </figure>
+        <ul class="key">
+          <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="b ln" x1="0" y1="7" x2="18" y2="7"/><circle class="b" cx="9" cy="7" r="4.5"/></svg>DP gradient booster (circles)</li>
+          <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="f ln" x1="0" y1="7" x2="18" y2="7"/><rect class="f" x="4.5" y="2.5" width="9" height="9"/></svg>DP random forest (squares)</li>
+          <li><svg viewBox="0 0 18 14" aria-hidden="true"><line class="fl" x1="0" y1="7" x2="18" y2="7"/></svg>1.30 floor: nothing learned at or below</li>
+          <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle cx="9" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="2"/></svg>selected cell</li>
+        </ul>
+      </div>
+      <div class="read" id="read" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <figure class="part chart" id="dials">
+    <h3>Each mechanism answers to the dial the other ignores</h3>
+    <p class="take">Every forest point sits right of 1, where class balance moves lift more than the budget; every booster point sits left of it, where the budget dominates. The tests agree: the budget is significant for the booster on <span id="kw1"></span>.</p>
+    <svg class="c" id="c-dial" role="img" aria-labelledby="dt dd"><title id="dt">Variance ratio of class balance to privacy budget, by arm and mechanism, log scale</title><desc id="dd"></desc></svg>
+    <ul class="key">
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="b" cx="9" cy="7" r="5"/></svg>DP gradient booster</li>
+      <li><svg viewBox="0 0 18 14" aria-hidden="true"><rect class="f" x="4" y="2" width="10" height="10"/></svg>DP random forest</li>
+    </ul>
+    <figcaption>Ratio of the variance in lift due to class balance over the variance due to the budget. Source: Table 12 (ratios) and Table 13 (Kruskal-Wallis tests, p &lt; 0.05).</figcaption>
+  </figure>
+
+  <div class="part" id="audit">
+    <h3 style="font-size:1.4rem">The privacy audit: no leakage found, and a weak attack</h3>
+    <p class="take ui" style="max-width:80ch;color:var(--ink2)">Read naively, the audit says the guarantees hold comfortably. The control says otherwise: an unprotected model also audits near zero, so the attack is weak rather than the models proven safe. Membership audits are only meaningful where train and test cannot be told apart without the model.</p>
+    <div class="grid2" style="margin-top:18px">
+      <figure class="chart">
+        <h3>Highest audited ε: 0.014 for any private model</h3>
+        <p class="take">The unprotected forest, whose true ε is unbounded, audits at only 0.244.</p>
+        <svg class="c" id="c-aud" role="img" aria-labelledby="ut ud"><title id="ut">Audited epsilon by mechanism and declared epsilon</title><desc id="ud"></desc></svg>
+        <figcaption>One-run audit (Steinke, Nasr and Jagielski, 2023), six arms pooled, three seeds, 126 runs. Guess accuracy 0.5 means the attacker learned nothing. Source: Table 16.</figcaption>
+      </figure>
+      <figure class="chart">
+        <h3>Under a temporal split, the audit measures the calendar</h3>
+        <p class="take">A model that never sees the detector separates train from test at 0.9459 and 0.9983 on the temporal arms, so their membership results are invalid.</p>
+        <svg class="c" id="c-blind" role="img" aria-labelledby="bt bd"><title id="bt">Blind baseline AUC by arm</title><desc id="bd"></desc></svg>
+        <figcaption>Blind baseline: AUC of a model separating train from test records using features alone. Source: Table 17.</figcaption>
+      </figure>
+    </div>
+    <figure class="chart" style="margin-top:28px">
+      <h3>Where the audit is valid, privacy suppresses the leak the unprotected model shows</h3>
+      <p class="take">On the four random arms the non-private forest shows positive advantage in both classes, up to +0.181; no private model exceeds 0.049.</p>
+      <svg class="c" id="c-mem" role="img" aria-labelledby="mmt mmd"><title id="mmt">Membership advantage by arm</title><desc id="mmd"></desc></svg>
+      <ul class="key">
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><path class="np" d="M9 1.5 14.5 7 9 12.5 3.5 7z"/></svg>non-private forest, fraud class</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><path class="np o" d="M9 2 14 7 9 12 4 7z" stroke-width="2"/></svg>non-private forest, legitimate class</li>
+        <li><svg viewBox="0 0 18 14" aria-hidden="true"><circle class="b" cx="9" cy="7" r="4.5"/></svg>largest magnitude, any private model</li>
+      </ul>
+      <figcaption>Signed advantage = 2 × AUC − 1 within each class. Shaded rows are temporal arms, where the blind baseline makes the result invalid. Source: Table 17.</figcaption>
+    </figure>
+  </div>
+
+  <div class="part">
+    <h3>A non-result, reported</h3>
+    <p class="prose ui" style="color:var(--ink2)">Every elliptic2_random configuration sits between lift 1.00 and 1.13, below the 1.30 floor, the non-private controls included (1.05 and 1.09). Its ten features are structural only, because the node attributes sit in a 5.3 GB background file that was not loaded. The features are insufficient; the dataset is not shown to be undetectable.</p>
+  </div>
+</div></details>
+<details class="more" id="rerun"><summary><h3 id="rr-h">Re-run from scratch, December 2026</h3></summary><div class="morebody">
+  <p class="lede">The numbers above are the dissertation's. To test them, one arm was rebuilt end to end with new code: the Farrugia Ethereum accounts, all 216 configurations, the audit, the membership check and the explanation overlap. The dataset is the original authors' file (9,841 accounts, 2,179 illicit, SHA-256 checked); the code is in <a href="https://github.com/itsashutoshpsingh/defi-fraud-detection-differential-privacy/tree/main/repro">the repository</a>.</p>
+  <div class="rrhead" id="rrhead">
+    <div><p class="v num" id="rr-agree">16 of 17</p><p class="k">checks agree with the dissertation; the one that differs is explained below</p></div>
+    <div><p class="v num">4.15 <span class="vs">vs 4.14</span></p><p class="k">booster lift at ε 10, re-run against reported</p></div>
+    <div><p class="v num">6.7% <span class="vs">vs 6.9%</span></p><p class="k">of non-private performance the booster gives up at ε 10</p></div>
+    <div><p class="v num">5.92 <span class="vs">= 5.92</span></p><p class="k">chance overlap of top-15 features: the same 38 features survive screening</p></div>
+  </div>
+
+  <div class="grid2 part">
+    <figure class="chart">
+      <h3>Lift against the budget, natural balance</h3>
+      <p class="take">Re-run means with the spread of three seeds, against the values read from the dissertation's Figure 7.</p>
+      <svg class="c" id="rr1" role="img" aria-label="Re-run lift against the privacy budget for both mechanisms, with reported values"><title id="rr1t">Re-run lift against the privacy budget for both mechanisms, with reported values</title></svg>
+      <ul class="key" id="rrkey1"></ul>
+    </figure>
+    <figure class="chart">
+      <h3>Lift against training balance, ε 10</h3>
+      <p class="take">Here the re-run and the dissertation part ways below the natural fraud rate. See the second note below.</p>
+      <svg class="c" id="rr2" role="img" aria-label="Re-run lift against training balance at epsilon 10, with reported values"><title id="rr2t">Re-run lift against training balance at epsilon 10, with reported values</title></svg>
+      <ul class="key" id="rrkey2"></ul>
+    </figure>
+  </div>
+
+  <div class="part">
+    <h3>Every check, side by side</h3>
+    <p class="take ui" style="color:var(--ink2);max-width:80ch">Reported values are the Farrugia row of each table unless marked pooled. A lift agrees when the dissertation's value sits inside the re-run's three-seed spread, give or take 0.15. Every other check agrees when the re-run gives the same answer to the question it tests: the same winner, the same significance verdict, privacy costing the booster under a quarter and the forest over half.</p>
+    <div class="tw"><table class="stack" id="rrtab">
+      <caption class="sr">Dissertation values against the December 2026 re-run, Farrugia arm</caption>
+      <thead><tr><th scope="col">Check</th><th scope="col">Dissertation</th><th scope="col">Re-run</th><th scope="col">Verdict</th></tr></thead>
+      <!--rerun-table--><tbody><tr><th scope="row">Booster lift, ε 10, natural</th><td data-l="Dissertation">4.14</td><td data-l="Re-run">4.15</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Booster lift, ε 10, parity</th><td data-l="Dissertation">4.02</td><td data-l="Re-run">3.94</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Forest lift, ε 10, natural</th><td data-l="Dissertation">1.17</td><td data-l="Re-run">1.36 (seeds 1.00 to 1.60)</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Forest lift, ε 10, parity</th><td data-l="Dissertation">1.96</td><td data-l="Re-run">1.83</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Booster privacy cost, ε 10, natural</th><td data-l="Dissertation">6.9%</td><td data-l="Re-run">6.7%</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Booster privacy cost, ε 10, parity</th><td data-l="Dissertation">9.4%</td><td data-l="Re-run">11.0%</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Forest privacy cost, ε 10, natural</th><td data-l="Dissertation">73.6%</td><td data-l="Re-run">69.6%</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Forest privacy cost, ε 10, parity</th><td data-l="Dissertation">55.7%</td><td data-l="Re-run">59.1%</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Budget, booster (Kruskal-Wallis)</th><td data-l="Dissertation">significant, ε² 0.86</td><td data-l="Re-run">significant, ε² 0.55</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Budget, forest</th><td data-l="Dissertation">not significant, p 0.759</td><td data-l="Re-run">not significant, p 0.978</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Balance, forest</th><td data-l="Dissertation">significant, ε² 0.39</td><td data-l="Re-run">significant, ε² 0.56</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Balance, booster</th><td data-l="Dissertation">not significant, p 0.274</td><td data-l="Re-run">significant, p 6.5 × 10<sup>−5</sup></td><td data-l="Verdict"><span class="tag t-amb">Differs</span></td></tr><tr><th scope="row">Variance ratio, balance to budget</th><td data-l="Dissertation">forest 2,207.9:1, booster 0.1:1</td><td data-l="Re-run">forest 4,278:1, booster 0.5:1</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Booster wins matched cells</th><td data-l="Dissertation">94.8% of 540 (all arms pooled)</td><td data-l="Re-run">97.8% of 90 (this arm)</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Top-15 features shared with non-private, booster (split / permutation)</th><td data-l="Dissertation">9.00 / 9.33, chance 5.92</td><td data-l="Re-run">8.67 / 9.67, chance 5.92</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Highest audited ε, any private model; non-private forest</th><td data-l="Dissertation">0.014; 0.244 (pooled)</td><td data-l="Re-run">0.000; 0.224</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr><tr><th scope="row">Membership: blind baseline; non-private forest fraud / legit</th><td data-l="Dissertation">0.5195; 0.134 / 0.106</td><td data-l="Re-run">0.4999; 0.142 / 0.098</td><td data-l="Verdict"><span class="tag t-mid">Agrees</span></td></tr></tbody><!--/rerun-table-->
+    </table></div>
+  </div>
+
+  <div class="part">
+    <h3>What the re-run turned up that the dissertation does not say</h3>
+    <ol class="finds">
+      <li><b>The row index leaks the label.</b> The source file lists all 7,662 legitimate accounts first and the 2,179 illicit ones after, numbering each block from 1, so its <code>Index</code> column correlates with the fraud flag at −0.316. The dissertation drops row-index columns as a rule; this is the measured reason that rule matters on this dataset.</li>
+      <li><b>Balances below the natural rate may not have changed the training set.</b> Farrugia is 22.1% fraud, so reaching 20, 10, 5 or 2% means dropping fraud rows. Figure 8 reads the same booster lift, 4.139, at natural, 20, 10, 5 and 2%, and the same forest lift, 1.172, at all five; only parity moves. That pattern is what an unchanged training set would give. The re-run does drop fraud rows, and the booster falls to lift 2.86 at 2%. This is why balance is significant for the booster here (p 6.5 × 10<sup>−5</sup>) and not in the dissertation (p 0.274). It is the one check that disagrees.</li>
+      <li><b>25 legitimate addresses appear twice in the source file.</b> That is 50 of 9,841 rows; a pair split across train and test could inflate results slightly. Neither the dissertation nor the re-run removes them, and the effect on lift is too small to change any verdict here.</li>
+      <li><b>Seven ERC-20 columns are empty for every account.</b> They are constant and dropped, with two text columns and the address, leaving 38 features. 32 of the 38 are heavy-tailed enough for the signed log1p; the largest raw value is 1.0 × 10<sup>12</sup>.</li>
+    </ol>
+    <p class="ui muted" style="max-width:80ch">The re-run reimplements both learners from the method chapter, so it tests the method, not the original code. The private forest is diffprivlib 0.6.6; the booster follows Grislain and Gonzalvez (2021) with a noisy split sketch, the exponential mechanism on gain and Laplace leaves. Only the Farrugia arm was re-run; the other three datasets were not fetched for it.</p>
+  </div>
+</div></details>
+<details class="more" id="threats"><summary><h3 id="th-h">Threat model: seven privacy threats, ten controls</h3></summary><div class="morebody">
   <p class="lede">LINDDUN categories iterated over the detection pipeline, from the public ledger to the regulator. Choose a threat to see the pipeline elements it touches and the controls that answer it. Three controls stay at high residual risk and are recorded as unmet rather than presented as met.</p>
   <div class="panel" style="margin-top:20px">
     <ol class="pipe" id="pipe" aria-label="Pipeline elements"></ol>
@@ -729,10 +751,8 @@ svg.c .dash{stroke-dasharray:6 4}
       <tbody id="ctab"></tbody></table></div>
     <details><summary>GDPR Article 5 assessment</summary><div class="tw"><table><thead><tr><th scope="col">Principle</th><th scope="col">How the pipeline addresses it</th><th scope="col">Residual</th></tr></thead><tbody id="a5"></tbody></table></div></details>
   </div>
-</section>
-
-<section id="practice" aria-labelledby="pa-h">
-  <h2 id="pa-h">What it means for a compliance team</h2>
+</div></details>
+<details class="more" id="practice"><summary><h3 id="pa-h">What it means for a compliance team</h3></summary><div class="morebody">
   <p class="lede" id="scen"></p>
   <ol class="q" id="qs"></ol>
   <h3 style="margin-top:34px">What to do, in order</h3>
@@ -744,10 +764,8 @@ svg.c .dash{stroke-dasharray:6 4}
     <li><b>Write down what the pipeline cannot do:</b> erasure at source (C9), a processing notice (C10) and feature bounds declared in advance (C4) remain high residual risk.</li>
   </ol>
   <details><summary>The five fraud types, their on-chain signatures, obligations and privacy constraints</summary><div class="tw"><table class="stack"><thead><tr><th scope="col">Fraud type</th><th scope="col">On-chain signature</th><th scope="col">Obligation</th><th scope="col">Privacy constraint</th></tr></thead><tbody id="ft"></tbody></table></div></details>
-</section>
-
-<section id="limits" aria-labelledby="li-h">
-  <h2 id="li-h">Limits and threats to validity</h2>
+</div></details>
+<details class="more" id="limits"><summary><h3 id="li-h">Limits and threats to validity</h3></summary><div class="morebody">
   <ul class="lim">
     <li><b>Construct validity is weakest.</b> The primary labels are Etherscan tags, a proxy for fraud rather than fraud. The control datasets use other label sources but measure different populations, so they cannot validate the primary labels directly.</li>
     <li><b>One mechanism is a reimplementation.</b> The booster follows Grislain and Gonzalvez (2021) in NumPy because their code no longer builds. Its accounting is basic composition, so its budgets are conservative, but implementation quality cannot be fully separated from mechanism.</li>
@@ -759,16 +777,12 @@ svg.c .dash{stroke-dasharray:6 4}
     <li><b>The threat model is one pipeline, assessed by its author</b>, at the level of LINDDUN GO rather than full threat trees.</li>
     <li><b>Only one arm was re-run.</b> The results section is transcribed from the dissertation. The Farrugia arm was rebuilt from scratch in December 2026 with new code (<a href="#rerun">Re-run</a>); the other five arms were not, because their datasets were not fetched for the re-run.</li>
   </ul>
-</section>
-
-<section id="corrections" aria-labelledby="co-h">
-  <h2 id="co-h">Corrections to the written report</h2>
+</div></details>
+<details class="more" id="corrections"><summary><h3 id="co-h">Corrections to the written report</h3></summary><div class="morebody">
   <p class="lede">Checking every table against the text turned up places where the two disagree. This page follows the tables throughout; each correction names where the written text differs.</p>
   <ol class="corr" id="notes"></ol>
-</section>
-
-<section id="research" aria-labelledby="rs-h">
-  <h2 id="rs-h">New research since submission</h2>
+</div></details>
+<details class="more" id="research"><summary><h3 id="rs-h">New research since submission</h3></summary><div class="morebody">
   <p class="lede">Eight papers from 2025 and 2026 that bear on the dissertation's three weak points: a weak audit, random-split evaluation, and the cost of privacy. Each was read at its source in December 2026.</p>
   <ul class="papers">
     <li>
@@ -828,12 +842,11 @@ svg.c .dash{stroke-dasharray:6 4}
       <p class="pm"><b>For this work:</b> a comparable cost at ε 10 (about 4.5%) to the private booster's 1.6 to 24.5%, and a reminder that tree learners like the booster need their own federated and private designs.</p>
     </li>
   </ul>
-</section>
-
-<section id="update" aria-labelledby="up-h">
-  <h2 id="up-h">The 2026 update</h2>
+</div></details>
+<details class="more" id="update"><summary><h3 id="up-h">The 2026 update</h3></summary><div class="morebody">
   <p class="lede">What has changed around the work since its data was collected. Each item is checked against its primary source, accessed 2 December 2026.</p>
   <ul class="upd" id="upd"></ul>
+</div></details>
 </section>
 
 <section id="cite" aria-labelledby="ci-h">
@@ -853,6 +866,7 @@ svg.c .dash{stroke-dasharray:6 4}
   </div>
   <p class="ui muted" style="margin-top:16px">This page and <a href="https://github.com/itsashutoshpsingh/defi-fraud-detection-differential-privacy">its repository</a> present the dissertation's results; every value is transcribed from it and checked by tests, and one arm is re-run from scratch.</p>
 </section>
+
 
 </div>
 </main>
@@ -1182,5 +1196,6 @@ var rz,lw=window.innerWidth;window.addEventListener('resize',function(){clearTim
 })();
 </script>
 <script src="lab/lab-ui.js" defer></script>
+<script>(function(){function open(h){var t=h&&h.length>1&&document.getElementById(decodeURIComponent(h.slice(1)));var d=t&&t.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details')}}open(location.hash);addEventListener('hashchange',function(){open(location.hash)});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)open(a.getAttribute('href'))})})();</script>
 </body>
 </html>
